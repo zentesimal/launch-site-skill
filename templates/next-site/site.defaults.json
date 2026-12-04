@@ -1,0 +1,84 @@
+{
+  "name": "Your Product",
+  "url": "http://localhost:3000",
+  "logo": null,
+  "legalName": "Your Company",
+  "contactEmail": "hello@example.com",
+  "socials": {
+    "x": "",
+    "github": "",
+    "linkedin": "",
+    "youtube": ""
+  },
+  "languages": {
+    "default": "en",
+    "others": []
+  },
+  "sections": {
+    "blog": true,
+    "help": true,
+    "changelog": true,
+    "legal": ["privacy", "terms", "cookies"]
+  },
+  "routes": {
+    "blog": "blog",
+    "help": "help",
+    "changelog": "changelog",
+    "legal": "legal",
+    "studio": "studio"
+  },
+  "sanity": {
+    "projectId": "",
+    "dataset": "production",
+    "apiVersion": "2026-11-01"
+  },
+  "deploy": {
+    "project": "",
+    "team": "",
+    "domain": "",
+    "mode": "auto"
+  },
+  "look": {
+    "preset": "clean",
+    "radius": "0.75rem",
+    "light": {
+      "background": "#ffffff",
+      "foreground": "#0f172a",
+      "muted": "#f1f5f9",
+      "mutedForeground": "#475569",
+      "border": "#e2e8f0",
+      "card": "#ffffff",
+      "accent": "#2563eb",
+      "accentForeground": "#ffffff",
+      "accentSoft": "#eff6ff",
+      "success": "#047857",
+      "successSoft": "#ecfdf5",
+      "warning": "#b45309",
+      "warningSoft": "#fffbeb"
+    },
+    "dark": {
+      "background": "#0b1120",
+      "foreground": "#e2e8f0",
+      "muted": "#111a2e",
+      "mutedForeground": "#94a3b8",
+      "border": "#1e293b",
+      "card": "#0f172a",
+      "accent": "#60a5fa",
+      "accentForeground": "#0b1120",
+      "accentSoft": "#172554",
+      "success": "#34d399",
+      "successSoft": "#052e1f",
+      "warning": "#fbbf24",
+      "warningSoft": "#2b2006"
+    },
+    "defaultTheme": "system",
+    "fonts": {
+      "body": "Inter"
+    }
+  },
+  "analytics": {
+    "provider": "none",
+    "id": ""
+  },
+  "credit": true
+}

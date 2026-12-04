@@ -1,0 +1,12 @@
+{
+  "name": "launch-site-skill",
+  "description": "Claude Code skills that launch a website: landing page, Sanity blog and help center, Vercel.",
+  "owner": { "name": "Zentesimal", "url": "https://zentesimal.com" },
+  "plugins": [
+    {
+      "name": "launch-site",
+      "source": "./",
+      "description": "A Next.js landing page from a brief, with an optional Sanity blog, help center, changelog and legal pages, deployed on Vercel."
+    }
+  ]
+}

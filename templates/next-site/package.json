@@ -1,0 +1,47 @@
+{
+  "name": "my-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test src/content/content.test.ts src/lib/i18n.test.ts",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "sanity:deploy-schema": "sanity schema deploy"
+  },
+  "dependencies": {
+    "@portabletext/react": "8.0.1",
+    "@sanity/document-internationalization": "6.3.3",
+    "@sanity/image-url": "2.1.1",
+    "@sanity/vision": "6.25.0",
+    "@vercel/analytics": "2.0.1",
+    "lucide-react": "1.79.0",
+    "next": "16.4.6",
+    "next-sanity": "13.5.1",
+    "next-themes": "0.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "sanity": "6.25.0",
+    "sanity-plugin-internationalized-array": "5.3.12",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/typography": "0.5.20",
+    "@types/node": "22.20.7",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vercel": "66.6.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

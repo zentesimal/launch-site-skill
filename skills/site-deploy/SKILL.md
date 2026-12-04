@@ -1,0 +1,101 @@
+---
+name: site-deploy
+description: >-
+  Puts a site made with launch-site live on Vercel and wires it to Sanity: links or creates the
+  Vercel project, copies the env vars without showing secrets, deploys through GitHub (every push
+  deploys, previews on pull requests) or straight from this computer, connects a custom domain with
+  the DNS records to set, then adds the production CORS origin and the Sanity webhook so published
+  content refreshes pages, the sitemap, RSS and llms.txt at once, and checks the live site. Use for
+  "deploy", "go live", "put it on Vercel", "connect my domain", "content doesn't update on the live
+  site", "set up the webhook" or "check the live site".
+---
+
+# Deploy on Vercel
+
+`<scripts>` is the `scripts/` folder of the `launch-site` skill (`../launch-site/scripts/` from this skill). Run commands from the site folder. Say what each step does in one line before running it.
+
+Before anything: `npm run build` passes locally, and `node <scripts>/doctor.mjs --for vercel` has no ✗ other than `vercel.login` (signing in is step 1). Fix them first.
+
+## 1. The plan, then sign in
+
+Before anything is created, ask once (`AskUserQuestion`), with this note in the question: "Vercel's free Hobby plan is for personal, non-commercial use only; Vercel's fair use guidelines say all commercial use needs Pro (about $20 per member per month), and Vercel can shut down Hobby projects. A site for a product or business that makes money belongs on Pro."
+
+- **"Personal or non-commercial site: Hobby (free)"**
+- **"Commercial site: I have or will get Pro"**: they upgrade the team at vercel.com/account/billing themselves; deploy to that team.
+- **"Not sure"**: give the links (https://vercel.com/docs/limits/fair-use-guidelines, https://vercel.com/docs/plans/hobby), suggest asking Vercel for gray areas, and continue only when they choose.
+
+Never pick the plan for them and never upgrade on their behalf. Then `npx vercel whoami` (the template pins the Vercel CLI as a dev dependency, so `npx vercel` is always the same version). If not signed in, ask the person to run `! npx vercel login` (GitHub sign-in makes step 4 simpler) and wait.
+
+## 2. The project
+
+```bash
+npx vercel link --yes --project <slug-of-name>            # creates it if it doesn't exist
+```
+
+With several teams (`npx vercel teams list`), ask which and add `--scope <team>`. Write `deploy.project` (and `deploy.team`) to `site.config.json`. `.vercel/` is gitignored.
+
+## 3. Env vars
+
+```bash
+node <scripts>/env.mjs vercel SANITY_API_READ_TOKEN SANITY_REVALIDATE_SECRET
+```
+
+Values go from `.env.local` to Vercel on stdin; production and preview copies are marked sensitive. Only the keys that exist: a landing page with no Sanity has none. Never send `SANITY_API_WRITE_TOKEN`. The project ID and dataset are in `site.config.json`, not env vars.
+
+`NEXT_PUBLIC_SITE_URL` comes in step 5, once the address is known. Until then the site uses Vercel's production URL (`VERCEL_PROJECT_PRODUCTION_URL`) for canonical links and the sitemap.
+
+## 4. Deploy
+
+Look at `deploy.mode` (`auto` by default) and `git remote get-url origin`:
+
+- **GitHub remote (Git mode, recommended)**: `npx vercel git connect`. From then on every push to the main branch deploys, and pull requests get preview URLs. The code must be on GitHub: if there are uncommitted changes, show `git status` and ask before committing and pushing (`git add -A && git commit -m "…" && git push`); never push without that yes. If Vercel's GitHub app isn't installed for that repo, `git connect` says so: give the person the link it prints.
+- **No remote (CLI mode)**: `npx vercel deploy --prod`. Offer once to put the code on GitHub later for automatic deploys (`gh repo create <name> --private --source . --push` if `gh` is installed, or the steps by hand), then run `vercel git connect`.
+
+Get the production URL from the deploy output (`https://<project>.vercel.app`).
+
+## 5. Address and domain
+
+Ask whether they have a domain (Other: type it). Skip if not: the `vercel.app` address works.
+
+```bash
+npx vercel domains add <domain> <project>
+npx vercel domains add www.<domain> <project> --redirect <domain> --redirect-status-code 308
+npx vercel domains inspect <domain>                    # the DNS records to set at the registrar
+```
+
+Show the records in a small table (type, name, value) and say where people usually set them (the registrar's DNS page). DNS can take minutes to hours.
+
+Then the site address, used for canonical links, the sitemap and social cards:
+
+```bash
+node <scripts>/env.mjs set NEXT_PUBLIC_SITE_URL --value https://<domain or project>.vercel.app
+node <scripts>/env.mjs vercel NEXT_PUBLIC_SITE_URL --env production
+```
+
+Set `url` in `site.config.json` and `deploy.domain` too, and redeploy (Git mode: commit and push after asking; CLI mode: `npx vercel deploy --prod`).
+
+## 6. Wire Sanity to the live site (sites with Sanity sections)
+
+```bash
+npx sanity cors add https://<address> --credentials        # the Studio at <address>/studio
+node <scripts>/webhook.mjs                                  # uses NEXT_PUBLIC_SITE_URL from .env.local
+```
+
+Sanity's free plan allows two webhooks per project; this uses one. The webhook calls `<address>/api/revalidate` on every publish, update or delete of the site's document types, signed with `SANITY_REVALIDATE_SECRET` (read from `.env.local`, never printed). Re-running it updates the same webhook, e.g. after the domain changes. If the person's Sanity role can't create webhooks, it fails with 401/403: ask a project admin, or give them the values to add at `https://www.sanity.io/manage/project/<id>/api/webhooks` (URL, filter `_type in ["post","author","topic","helpArticle","helpCategory","changelogEntry","legalPage","redirect"]`, projection `{_type, slug, language}`, trigger on create, update and delete, secret = the value in `.env.local`, which they copy themselves).
+
+## 7. Check it live
+
+```bash
+node <scripts>/check-site.mjs https://<address>
+```
+
+Explain every ✗ in plain words with its fix. Then a live test: publish a small change in `<address>/studio`, reload the page after a few seconds, and confirm it changed without a redeploy. `node <scripts>/webhook.mjs --check` shows the webhook's last deliveries (status 200 = working; 401 = the secret on Vercel differs from `.env.local`; 503 = the secret isn't set on Vercel).
+
+End with: the live URL, the Studio URL, how deploys happen from now on (push, or `npx vercel deploy --prod`), and anything left (DNS propagation, legal drafts to publish).
+
+## Rules
+
+- Ask before the first commit and push, and before adding a domain.
+- Never print secrets; env values only move through `env.mjs`.
+- Never delete Vercel projects, domains or env vars.
+- `npx vercel` and `npx sanity` have their own usage telemetry; `npx vercel telemetry disable` and `npx sanity telemetry disable` turn it off if the person asks.

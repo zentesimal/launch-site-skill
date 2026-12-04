@@ -1,0 +1,41 @@
+{
+  "description": "Dark first, near-black with an emerald accent, Geist and Geist Mono. For developer tools and APIs.",
+  "fonts": {
+    "body": "Geist",
+    "code": "Geist Mono"
+  },
+  "look": {
+    "radius": "0.5rem",
+    "defaultTheme": "dark",
+    "light": {
+      "background": "#fafafa",
+      "foreground": "#0a0a0a",
+      "muted": "#f0f0f0",
+      "mutedForeground": "#525252",
+      "border": "#e5e5e5",
+      "card": "#ffffff",
+      "accent": "#047857",
+      "accentForeground": "#ffffff",
+      "accentSoft": "#ecfdf5",
+      "success": "#047857",
+      "successSoft": "#ecfdf5",
+      "warning": "#b45309",
+      "warningSoft": "#fffbeb"
+    },
+    "dark": {
+      "background": "#09090b",
+      "foreground": "#ededed",
+      "muted": "#131316",
+      "mutedForeground": "#a1a1aa",
+      "border": "#27272a",
+      "card": "#0f0f12",
+      "accent": "#34d399",
+      "accentForeground": "#04130d",
+      "accentSoft": "#0b2a20",
+      "success": "#34d399",
+      "successSoft": "#052e1f",
+      "warning": "#fbbf24",
+      "warningSoft": "#2b2006"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Acme Invoice",
+  "legalName": "Acme Invoice SL (invented)",
+  "contactEmail": "hello@example.com",
+  "languages": { "default": "en", "others": ["es"] },
+  "sections": { "blog": true, "help": true, "changelog": true, "legal": ["privacy", "terms"] }
+}

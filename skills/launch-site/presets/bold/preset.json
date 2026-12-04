@@ -1,0 +1,41 @@
+{
+  "description": "Warm off-white with a violet accent, Space Grotesk headings. Confident and friendly: consumer apps, creators.",
+  "fonts": {
+    "body": "Inter",
+    "heading": "Space Grotesk"
+  },
+  "look": {
+    "radius": "1rem",
+    "defaultTheme": "light",
+    "light": {
+      "background": "#fbfaf8",
+      "foreground": "#1c1917",
+      "muted": "#f3f0eb",
+      "mutedForeground": "#57534e",
+      "border": "#e7e2da",
+      "card": "#ffffff",
+      "accent": "#6d28d9",
+      "accentForeground": "#ffffff",
+      "accentSoft": "#f1eafe",
+      "success": "#047857",
+      "successSoft": "#ecfdf5",
+      "warning": "#b45309",
+      "warningSoft": "#fffbeb"
+    },
+    "dark": {
+      "background": "#14111c",
+      "foreground": "#f5f3ff",
+      "muted": "#1e1a29",
+      "mutedForeground": "#a8a3b8",
+      "border": "#2c2639",
+      "card": "#1a1624",
+      "accent": "#a78bfa",
+      "accentForeground": "#14111c",
+      "accentSoft": "#2a1f45",
+      "success": "#34d399",
+      "successSoft": "#052e1f",
+      "warning": "#fbbf24",
+      "warningSoft": "#2b2006"
+    }
+  }
+}

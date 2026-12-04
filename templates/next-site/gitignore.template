@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Sanity
+.sanity/
+dist/
+
+# secrets: tokens and the webhook secret live here, never in git
+.env
+.env*.local
+
+# Vercel
+.vercel
+
+# OS
+.DS_Store
+
+# launch-site skill work files
+.launch-site/

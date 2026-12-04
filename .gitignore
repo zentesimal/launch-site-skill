@@ -1,0 +1,13 @@
+# Tooling
+node_modules/
+.DS_Store
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Your own files when you use the skills inside a clone of this repo: never committed
+.env
+.env.*
+!.env.example
+.launch-site/
+.vercel/
