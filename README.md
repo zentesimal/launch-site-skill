@@ -1,6 +1,8 @@
 # Launch Site: your website from a short brief, with a CMS and hosting
 
-**Claude Code skills that turn a few lines about your product into a fast Next.js website: a landing page in your words, plus a blog, help center, changelog and legal pages you edit in Sanity, live on Vercel.** One or several languages, SEO done, and new posts show up without a redeploy. For solopreneurs, indie hackers and vibecoders who want a real site today and a stack they can grow.
+**Turn a few lines about your product into a fast website: a landing page in your words, plus a blog, help center, changelog and legal pages you edit in Sanity, live on Vercel.** One or several languages, SEO done, and new posts show up without a redeploy. For solopreneurs, indie hackers and vibecoders who want a real site today and a stack they can grow.
+
+**How it runs today:** as a set of [Claude Code](https://claude.com/claude-code) skills you install as a plugin. The site it builds is plain Next.js and Sanity code that's yours, with no lock-in to this tool. Other ways to run it are on the [roadmap](#roadmap).
 
 Built and used by [Zentesimal](https://zentesimal.com/?utm_source=github&utm_medium=oss&utm_campaign=launch-site-skill), AI agents for customer support. It packages the setup behind our own website. Free and MIT-licensed.
 
@@ -156,6 +158,7 @@ Ideas we're considering for upcoming versions. Want one sooner, or have another?
 | Tested end to end on real accounts           | The Sanity and Vercel steps run on fresh accounts, with timings for the full launch in this README                                 | 🔜 Next            |
 | Add to an existing Next.js site              | Add the blog, help center, changelog or legal pages (and the Studio) to a site you already have, without touching its landing page | 🔜 Next            |
 | Separate Studio                              | The Studio as its own app on `<name>.sanity.studio`, for teams and faster builds                                                   | 🔜 Next            |
+| Run it outside Claude Code                   | Use it from other AI coding tools, a plain command line or a web app, not only as Claude Code skills                               | 🤔 Considering     |
 | A blog without a Sanity account              | Start with a Sanity project you claim later (`sanity new`, 72 hours to claim), so the first post comes before any sign-up          | 🤔 Considering     |
 | More hosts                                   | Netlify and Cloudflare Pages next to Vercel                                                                                        | 🤔 Considering     |
 | More section types                           | Logo walls with images, comparison tables, video, a contact form, a waitlist                                                       | 🤔 Considering     |
