@@ -1,6 +1,6 @@
 {
   "name": "launch-site",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Launch a website from a short brief: a Next.js landing page, plus an optional blog, help center, changelog and legal pages edited in Sanity, live on Vercel with a webhook that refreshes pages and the sitemap on publish. One or several languages, SEO done.",
   "author": { "name": "Zentesimal", "url": "https://zentesimal.com" },
   "homepage": "https://github.com/zentesimal/launch-site-skill",

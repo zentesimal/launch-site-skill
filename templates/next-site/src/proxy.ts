@@ -1,5 +1,5 @@
-import { type NextRequest, NextResponse } from 'next/server'
-import { defaultLocale, isLocale, localeFromPathname } from '@/lib/i18n'
+import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server'
+import { defaultLocale, isLocale } from '@/lib/i18n'
 import { findRedirect } from '@/lib/sanity/redirects'
 
 /**
@@ -7,12 +7,14 @@ import { findRedirect } from '@/lib/sanity/redirects'
  * 1. Redirects from Sanity `redirect` documents (a published slug that changed).
  * 2. Languages: `/es/...` is served as is; `/en/...` (the default language) redirects to the bare
  *    path; everything else is served from the default language without changing the URL.
- * The locale comes from the URL only, never from the browser.
+ * The locale comes from the URL only, never from the browser. Pages read it from the `[locale]`
+ * segment, which keeps them static; reading it from a request header would make every page
+ * render on each request.
  */
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl
 
-  const redirect = await findRedirect(pathname)
+  const redirect = await findRedirect(pathname, (promise) => event.waitUntil(promise))
   if (redirect) {
     return NextResponse.redirect(
       new URL(redirect.toPath + search, request.url),
@@ -21,18 +23,16 @@ export async function proxy(request: NextRequest) {
   }
 
   const first = pathname.split('/')[1]
-  const headers = new Headers(request.headers)
-  headers.set('x-locale', localeFromPathname(pathname))
 
   if (first === defaultLocale) {
     const bare = pathname.slice(defaultLocale.length + 1) || '/'
     return NextResponse.redirect(new URL(bare + search, request.url), 308)
   }
-  if (isLocale(first)) return NextResponse.next({ request: { headers } })
+  if (isLocale(first)) return NextResponse.next()
 
   const url = request.nextUrl.clone()
   url.pathname = `/${defaultLocale}${pathname === '/' ? '' : pathname}`
-  return NextResponse.rewrite(url, { request: { headers } })
+  return NextResponse.rewrite(url)
 }
 
 export const config = {

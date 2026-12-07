@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-07)
+
+- **Faster first byte on every page**: the site's proxy no longer waits for Sanity when its one-minute cache of redirects has expired. It answers from the previous list and refreshes it in the background, so only the first request after a cold start waits. On Vercel the proxy runs before the CDN cache, so the wait used to delay pages that were already cached.
+- **Removed** an `x-locale` request header the proxy set but nothing read. Pages still take the language from the URL (`[locale]`), which keeps them static.
+
 ## 0.1.0 (2026-12-04)
 
 First public release.
