@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { EmptyState } from '@/components/site/empty-state'
 import { JsonLd } from '@/components/site/json-ld'
 import { site } from '@/config/site'
+import { getContent } from '@/content'
 import { format, getUi } from '@/content/ui'
 import { langParams } from '@/lib/content-params'
 import { stripLocalePrefix } from '@/lib/i18n'
@@ -20,9 +21,10 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const ui = getUi(locale)
+  const sectionMeta = getContent(locale).sectionMeta?.help
   return buildMetadata(locale, {
-    title: `${ui.help.title} · ${site.name}`,
-    description: ui.help.description,
+    title: sectionMeta?.title ?? `${ui.help.title} · ${site.name}`,
+    description: sectionMeta?.description ?? ui.help.description,
     path: `/${site.routes.help}`,
     kicker: ui.help.title
   })

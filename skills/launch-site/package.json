@@ -1,10 +1,13 @@
 {
   "name": "launch-site-scripts",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Scripts for the launch-site skills. Only screenshot.mjs needs a dependency (Playwright); everything else runs on plain Node 22.",
   "license": "MIT",
   "type": "module",
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs"
+  },
   "engines": {
     "node": ">=22.12"
   },

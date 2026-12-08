@@ -1,6 +1,6 @@
 // Shared helpers for the launch-site scripts: no dependencies, Node 22+.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -89,6 +89,52 @@ export function saveSite(dir, cfg) {
   const defaultsFile = join(dir, 'site.defaults.json')
   const defaults = existsSync(defaultsFile) ? readJson(defaultsFile) : {}
   writeJson(join(dir, 'site.config.json'), diff(cfg, defaults) ?? {})
+}
+
+/**
+ * Local settings: the brief, brand sources, setup answers and account details (Vercel team and
+ * project, plan, domain, Sanity organization). In `.launch-site/`, which the site's .gitignore
+ * covers, so none of it reaches the repo. Never secrets: those live in .env.local.
+ */
+export const SETTINGS_FILE = '.launch-site/settings.json'
+
+export function loadSettings(dir) {
+  const file = join(dir, SETTINGS_FILE)
+  return existsSync(file) ? readJson(file) : {}
+}
+
+/** Deep-merge `patch` into the settings file and return the result. */
+export function saveSettings(dir, patch) {
+  mkdirSync(join(dir, '.launch-site'), { recursive: true })
+  const next = merge(loadSettings(dir), patch)
+  writeJson(join(dir, SETTINGS_FILE), next)
+  return next
+}
+
+/**
+ * Sites made with 0.1.x kept the Vercel project, team, domain and deploy mode in site.config.json
+ * (`deploy`). Move them to the local settings as `vercel`, and drop `deploy` from the site's
+ * site.defaults.json. Returns the keys moved, or null when there was nothing to do.
+ */
+export function migrateDeploy(dir) {
+  const configFile = join(dir, 'site.config.json')
+  const defaultsFile = join(dir, 'site.defaults.json')
+  const config = readJson(configFile)
+  const defaults = existsSync(defaultsFile) ? readJson(defaultsFile) : {}
+  if (!('deploy' in config) && !('deploy' in defaults)) return null
+  const vercel = Object.fromEntries(
+    Object.entries(config.deploy ?? {}).filter(([, v]) => v !== '' && v != null)
+  )
+  if (Object.keys(vercel).length) saveSettings(dir, { vercel })
+  if ('deploy' in config) {
+    delete config.deploy
+    writeJson(configFile, config)
+  }
+  if ('deploy' in defaults) {
+    delete defaults.deploy
+    writeJson(defaultsFile, defaults)
+  }
+  return Object.keys(vercel)
 }
 
 const WIN = process.platform === 'win32'

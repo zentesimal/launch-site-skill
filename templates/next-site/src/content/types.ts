@@ -116,8 +116,10 @@ export type Section =
   | CtaSection
   | TextSection
 
+export type PageMeta = { title: string; description: string }
+
 export type PageContent = {
-  meta: { title: string; description: string }
+  meta: PageMeta
   sections: Section[]
 }
 
@@ -128,4 +130,9 @@ export type SiteContent = {
   footer: { columns: { title: string; links: Link[] }[]; note?: string }
   /** Keyed by path: '/' is the home page, '/pricing' a landing page, and so on. */
   pages: Record<string, PageContent>
+  /**
+   * Title and description of the blog, help center and changelog index pages, written for this
+   * product (search results and share cards show them). Without one, a generic "Blog · Name" is used.
+   */
+  sectionMeta?: Partial<Record<'blog' | 'help' | 'changelog', PageMeta>>
 }

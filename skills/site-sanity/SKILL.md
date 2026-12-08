@@ -16,6 +16,8 @@ description: >-
 
 The site already contains everything Sanity needs: the Studio at `/studio` (`sanity.config.ts`), the schema (`schemaTypes/`), queries, preview and the webhook endpoint. This skill only creates and connects the project. Run `npm install` first if `node_modules` is missing.
 
+Read `node <scripts>/site.mjs settings` first. When setup's confirmed summary (`setup.confirmed`) lists Sanity, that is the consent for what it named: follow it without asking again. **Run on its own** (no confirmed Sanity plan, e.g. "connect Sanity" weeks later): before step 2 creates anything, show a short "will create" block and ask once: the organization, the project name (or the existing project), dataset `production` (public), the content types for the sections that are on (`site.mjs status`), the CORS origins, the viewer token stored in `.env.local`, and the starter documents (published or draft). If no section is on yet, first ask which ones with the four options and descriptions from `launch-site` Setup §3 question 2, and add them with `site.mjs add-section`.
+
 ## 1. Sign in
 
 `node <scripts>/doctor.mjs --for sanity` first: it says whether the Sanity CLI is signed in and `api.sanity.io` is reachable, with the fix for each ✗. Then `npx sanity whoami`. If it says you're not logged in, ask the person to run `! npx sanity login` (it opens the browser; free account with Google, GitHub or email) and wait until they say it worked.
@@ -35,9 +37,9 @@ Create:
 npx sanity projects create "<Name> website" --dataset production --dataset-visibility public --json -y
 ```
 
-If the account has several organizations, `npx sanity organizations list`, ask which, and add `--organization <id>`. A **public** dataset lets the site read published content without a token (published pages are public anyway); drafts stay private. The template reads published content without a token, so keep the dataset public; if the person needs a private one, say the site's published reads would need the read token too (`src/lib/sanity/client.ts`), which this version doesn't do.
+If the account has several organizations, `npx sanity organizations list`, ask which (or use `sanity.organization` from the settings), and add `--organization <id>`. A **public** dataset lets the site read published content without a token (published pages are public anyway); drafts stay private. The template reads published content without a token, so keep the dataset public; if the person needs a private one, say the site's published reads would need the read token too (`src/lib/sanity/client.ts`), which this version doesn't do.
 
-Write the project ID into `site.config.json` → `sanity.projectId` (and `sanity.dataset` if not `production`). It is not a secret.
+Write the project ID into `site.config.json` → `sanity.projectId` (and `sanity.dataset` if not `production`). It is not a secret, and the Vercel build reads it from there. The rest stays local: `node <scripts>/site.mjs settings set sanity.organization=<id> sanity.projectName="<Name> website"`.
 
 ## 3. Access
 

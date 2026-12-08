@@ -25,7 +25,7 @@ Built and used by [Zentesimal](https://zentesimal.com/?utm_source=github&utm_med
    make me a website for <your product, a link to it, or a few lines about it>
    ```
 
-   It asks one round of four questions (how far to go today, which sections, which languages, which look), shows a summary of the copy it drafted from your brief, and then builds the site.
+   It asks for your brand sources (logo, colours, Instagram or other profiles, your current site, sites you like), then one round of four questions (how far to go today, what Sanity should run, which languages, which look). It shows one summary: the copy it drafted from your brief and every resource it will create (Sanity project, Vercel project, GitHub repo, domain) with their settings. Nothing is created until you confirm.
 
 3. **Get**: the site running at `http://localhost:3000` with phone and desktop screenshots, in about **5 minutes** with no account (measured from the first prompt: about 1 minute for `npm install`, the rest is Claude writing the copy). Say `connect Sanity` and `deploy it` when you want the CMS and the live site; each takes a few minutes plus one sign-in.
 
@@ -40,7 +40,8 @@ Try it with no brief of your own: [`examples/acme-invoice/`](examples/acme-invoi
 - **Everything editable at `/studio`**: Sanity Studio is part of the site, with live previews and click-to-edit on drafts.
 - **Fresh without redeploys**: publishing in the Studio calls a webhook that refreshes the page, the lists, the sitemap, RSS and `llms.txt` in seconds.
 - **Languages**: the default one at `/`, others at `/es`, `/fr`…, with hreflang links, translated site texts and a language menu. The site's own words ship in English, Spanish, French, German and Portuguese.
-- **SEO and AI search**: titles and descriptions per page, canonical links, sitemap, robots, structured data (Organization, WebSite, BlogPosting, TechArticle, FAQPage, BreadcrumbList), a generated social card for every page, `llms.txt` and `llms-full.txt`, redirects managed in Sanity.
+- **SEO and AI search**: titles and descriptions per page, canonical links, sitemap, robots, structured data (Organization, WebSite, BlogPosting, TechArticle, FAQPage, BreadcrumbList), `llms.txt` and `llms-full.txt`, redirects managed in Sanity.
+- **Share previews that show up**: Open Graph and X card tags on every page, and a generated 1200×630 picture per page with your logo, colours and fonts, cached for a year so platforms never time out on it. `check-site.mjs` fetches it the way Facebook, X, LinkedIn and Slack do.
 - **Fast and accessible**: static pages, Tailwind CSS, light and dark themes, a 16px gutter and no sideways scrolling on phones, skip link, visible focus.
 - **Yours**: plain Next.js code in your folder. No lock-in to this skill: once it's made, it's a normal Next.js + Sanity project.
 
@@ -59,7 +60,7 @@ Things to say: `add a pricing page` · `add French` · `make it darker` · `use 
 
 ## Looks
 
-Three neutral looks to start from; every colour, the corner radius and the fonts (any Google font) can be changed in `site.config.json`.
+Three neutral looks to start from, or your own brand: give one colour (or let the skill pick it from your logo, site or Instagram) and `site.mjs brand` derives every light and dark colour with readable contrast (4.5:1 or more). Every colour, the corner radius and the fonts (any Google font) can be changed in `site.config.json`.
 
 ![The clean, bold and developer looks, each on desktop in light mode and on a phone in dark mode](docs/presets.png)
 
@@ -80,7 +81,7 @@ Three neutral looks to start from; every colour, the corner radius and the fonts
 
 ## Configuration
 
-One file, `site.config.json`, at the root of your site, holds only what you changed: name, languages, sections, route names, Sanity project, look, analytics and the credit line. The defaults live next to it in `site.defaults.json` (don't edit it); [`site.config.example.json`](site.config.example.json) shows a typical one. Every key is documented in [`skills/launch-site/references/config.md`](skills/launch-site/references/config.md). Your copy lives in `src/content/<language>.ts`; secrets live in `.env.local` and Vercel, never in the config.
+One file, `site.config.json`, at the root of your site, holds only what you changed: name, languages, sections, route names, Sanity project ID, look, analytics and the credit line. The defaults live next to it in `site.defaults.json` (don't edit it); [`site.config.example.json`](site.config.example.json) shows a typical one. Every key is documented in [`skills/launch-site/references/config.md`](skills/launch-site/references/config.md). Your copy lives in `src/content/<language>.ts`; secrets live in `.env.local` and Vercel, never in the config.
 
 | Key                  | Default                                        |                                                                                      |
 | -------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -88,8 +89,20 @@ One file, `site.config.json`, at the root of your site, holds only what you chan
 | `sections`           | blog, help, changelog, legal all on            | Turn any off; a landing page alone needs no Sanity                                   |
 | `routes`             | `blog`, `help`, `changelog`, `legal`, `studio` | Rename them (`articles`, `docs`, …)                                                  |
 | `look`               | the `clean` preset                             | Colours for light and dark, radius, fonts (`"system"` downloads none), default theme |
+| `ogImage`            | `null` (a generated card per page)             | A designed share picture for the home page                                           |
 | `analytics.provider` | `none`                                         | `vercel`, `plausible` or `ga4` (with a consent banner)                               |
 | `credit`             | `true`                                         | The footer's "Built with launch-site-skill" line                                     |
+
+### What stays on your computer
+
+| File                         | In git? | What                                                                                                             |
+| ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `site.config.json`           | yes     | The settings above. The Sanity project ID is public and the Vercel build needs it                                |
+| `.launch-site/settings.json` | no      | The brief, brand sources, setup answers, Vercel team, project, plan and domain, Sanity organization, GitHub repo |
+| `.env.local`                 | no      | Secrets: the Sanity preview token and the webhook secret                                                         |
+| `.vercel/`                   | no      | The Vercel CLI's link                                                                                            |
+
+The skills read both files on every run, so they never ask twice. `site.mjs settings` shows the local one.
 
 ## Your brand kit
 
@@ -98,8 +111,11 @@ Put these in a `brand/` folder before you start (all optional):
 ```
 brand/
 ├── brief.md     # a few lines about the product, the audience, pricing, the questions buyers ask
-└── logo.svg     # or logo.png: copied to public/ and used in the header and footer
+├── logo.svg     # or logo.png: copied to public/ and used in the header, footer, favicons and share pictures
+└── *.png        # optional: screenshots of your Instagram or of sites you like, for colours and feel
 ```
+
+Or just answer the brand question at setup: colours as hex codes, links to your site and profiles, sites whose look you like.
 
 ## Requirements
 

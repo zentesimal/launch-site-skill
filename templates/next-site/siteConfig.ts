@@ -29,13 +29,13 @@ export type SiteConfig = {
   logo: string | null
   legalName: string
   contactEmail: string
-  socials: Partial<Record<'x' | 'github' | 'linkedin' | 'youtube', string>>
+  /** A designed 1200×630 social image in public/ for the home page; null uses the generated card. */
+  ogImage: string | null
+  socials: Partial<Record<'x' | 'instagram' | 'github' | 'linkedin' | 'youtube', string>>
   languages: { default: string; others: string[] }
   sections: { blog: boolean; help: boolean; changelog: boolean; legal: string[] }
   routes: { blog: string; help: string; changelog: string; legal: string; studio: string }
   sanity: { projectId: string; dataset: string; apiVersion: string }
-  /** Where the site is deployed (written by the launch-site skill; the site itself doesn't read it). */
-  deploy: { project: string; team: string; domain: string; mode: 'auto' | 'git' | 'cli' }
   look: {
     preset: string
     radius: string

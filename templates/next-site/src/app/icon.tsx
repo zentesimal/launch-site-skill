@@ -1,28 +1,10 @@
 import { ImageResponse } from 'next/og'
-import { site } from '@/config/site'
+import { BrandMark } from '@/lib/brand-mark'
 
-/** Favicon: the first letter of the name on the accent colour. Put an icon.png in src/app/ to use your own instead. */
+/** Favicon: your logo (`logo` in site.config.json), or the first letter of the name on the accent colour. Put an icon.png in src/app/ to use your own instead. */
 export const size = { width: 64, height: 64 }
 export const contentType = 'image/png'
 
-export default function Icon() {
-  return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: site.look.light.accent,
-        color: site.look.light.accentForeground,
-        fontSize: 40,
-        fontWeight: 700,
-        borderRadius: 14
-      }}
-    >
-      {site.name.charAt(0).toUpperCase()}
-    </div>,
-    size
-  )
+export default async function Icon() {
+  return new ImageResponse(await BrandMark({ size: 64, radius: 14 }), size)
 }

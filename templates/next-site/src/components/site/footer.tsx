@@ -8,6 +8,7 @@ import { Logo } from './logo'
 
 const SOCIAL_LABELS: Record<string, string> = {
   x: 'X',
+  instagram: 'Instagram',
   github: 'GitHub',
   linkedin: 'LinkedIn',
   youtube: 'YouTube'

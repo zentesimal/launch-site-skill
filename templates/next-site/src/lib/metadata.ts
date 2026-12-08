@@ -35,17 +35,45 @@ export function languageAlternates(
   return map
 }
 
+/** Short hash of what the card looks like, so a new look or logo gets a new card URL past every cache. */
+function cardVersion(): string {
+  const source = JSON.stringify([site.name, site.logo, site.look.dark, site.look.fonts, site.url])
+  let hash = 5381
+  for (let i = 0; i < source.length; i++) hash = ((hash << 5) + hash + source.charCodeAt(i)) | 0
+  return (hash >>> 0).toString(36)
+}
+
 export function ogCardUrl(title: string, kicker?: string): string {
   const params = new URLSearchParams({ title })
   if (kicker) params.set('kicker', kicker)
+  params.set('v', cardVersion())
   return `/og?${params.toString()}`
+}
+
+const IMAGE_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp'
 }
 
 export function buildMetadata(locale: Locale, page: PageMeta): Metadata {
   const canonical = localeUrl(site.url, page.path, locale)
   const image = page.image?.url
     ? { url: page.image.url, ...ogImageSize, alt: page.image.alt ?? page.title }
-    : { url: ogCardUrl(page.title, page.kicker), ...ogImageSize, alt: page.title }
+    : page.path === '/' && site.ogImage
+      ? {
+          url: site.ogImage,
+          ...ogImageSize,
+          alt: page.title,
+          type: IMAGE_TYPES[site.ogImage.split('.').pop()?.toLowerCase() ?? '']
+        }
+      : {
+          url: ogCardUrl(page.title, page.kicker),
+          ...ogImageSize,
+          alt: page.title,
+          type: 'image/png'
+        }
   const languages = languageAlternates(page.path, page.alternates)
 
   return {

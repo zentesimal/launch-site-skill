@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Body } from '@/components/content/portable-text'
 import { EmptyState } from '@/components/site/empty-state'
 import { site } from '@/config/site'
+import { getContent } from '@/content'
 import { getUi } from '@/content/ui'
 import { langParams } from '@/lib/content-params'
 import { buildMetadata } from '@/lib/metadata'
@@ -17,9 +18,10 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const ui = getUi(locale)
+  const sectionMeta = getContent(locale).sectionMeta?.changelog
   return buildMetadata(locale, {
-    title: `${ui.changelog.title} · ${site.name}`,
-    description: ui.changelog.description,
+    title: sectionMeta?.title ?? `${ui.changelog.title} · ${site.name}`,
+    description: sectionMeta?.description ?? ui.changelog.description,
     path: `/${site.routes.changelog}`,
     kicker: ui.changelog.title
   })

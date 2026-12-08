@@ -37,6 +37,23 @@ const content: SiteContent = {
       }
     ]
   },
+  sectionMeta: {
+    blog: {
+      title: 'Acme Invoice blog: invoicing tips for freelancers',
+      description:
+        'Practical advice on invoicing, getting paid on time and keeping admin small, from the team behind Acme Invoice, written for freelancers.'
+    },
+    help: {
+      title: 'Acme Invoice help center: guides and answers',
+      description:
+        'How to send your first invoice, set up reminders, take card payments and manage your account in Acme Invoice, step by step.'
+    },
+    changelog: {
+      title: 'Acme Invoice changelog: new features and fixes',
+      description:
+        'Every Acme Invoice release in one place: new features, improvements and fixes for freelancers who invoice, newest first.'
+    }
+  },
   pages: {
     '/': {
       meta: {

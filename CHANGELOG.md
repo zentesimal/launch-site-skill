@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- **Your brand at setup**: before the questions, one message asks for what the brief lacks: logo, brand colours, Instagram and other profiles, your current site, sites whose look you like, fonts. The skill reads the links (or screenshots in `brand/` when a site blocks it), picks an accent colour, and offers "From my brand" as the first look.
+- **`site.mjs brand --accent <hex> [--background <hex>]`** derives all light and dark colours from your brand colours, with text contrast of at least 4.5:1 everywhere the site puts text on colour. A colour that would be unreadable as is (a yellow on white) is darkened or lightened just enough, and the command says so. `--dry-run` previews it; `create --preset brand` uses it.
+- **Settings that stay on your computer**: the brief, brand sources, setup answers and account details (Vercel team, project, plan and domain; Sanity organization; GitHub repo) live in `.launch-site/settings.json`, which is gitignored. `site.mjs settings` reads it, `site.mjs settings set` writes it and refuses anything that looks like a secret. `deploy` is gone from `site.config.json`; sites made with 0.1.x have it moved over automatically.
+- **"What should Sanity run for you?"**: the sections question now says what each option gives you (blog, help center, changelog, legal pages), and that picking none means no Sanity account.
+- **One summary before anything is created**: next to the copy, setup lists every resource it will create with its settings (Sanity organization, project, dataset, CORS origins, token, starter content; Vercel plan, team, project, env var names, deploy mode, GitHub repo, domain; costs) and asks once. `site-sanity` and `site-deploy` show their own short list when run on their own.
+- **Share previews**: the generated card (`/og`) now carries your logo and your fonts (bold titles actually render bold), is cached for a year with a version in its URL that changes with your look, and declares `og:image:type`. Favicons use the logo too. `"ogImage"` sets a designed picture for the home page. Instagram joins the social links.
+- **Better index pages**: `sectionMeta` in the copy gives the blog, help center and changelog pages a real title and description instead of "Blog · Name".
+- **`check-site.mjs` checks more**: the share preview the way Facebook, X, LinkedIn and Slack fetch it (page readable without a login, picture type, size, dimensions, speed, caching), one `<h1>`, title and description length, a canonical that points at the page itself, `og:*` and `twitter:card` tags, images without alt text, and the same title or description on two pages. It prints links to preview the card and to refresh LinkedIn's cache. `site-deploy` gained a step on share previews (platform caches, and why deployment URLs show nothing).
+
 ## 0.1.1 (2026-12-07)
 
 - **Faster first byte on every page**: the site's proxy no longer waits for Sanity when its one-minute cache of redirects has expired. It answers from the previous list and refreshes it in the background, so only the first request after a cold start waits. On Vercel the proxy runs before the CDN cache, so the wait used to delay pages that were already cached.

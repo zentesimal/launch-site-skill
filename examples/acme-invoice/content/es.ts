@@ -37,6 +37,23 @@ const content: SiteContent = {
       }
     ]
   },
+  sectionMeta: {
+    blog: {
+      title: 'Blog de Acme Invoice: facturación para freelancers',
+      description:
+        'Consejos prácticos para facturar, cobrar a tiempo y reducir el papeleo, del equipo de Acme Invoice, pensados para freelancers.'
+    },
+    help: {
+      title: 'Centro de ayuda de Acme Invoice: guías y respuestas',
+      description:
+        'Cómo enviar tu primera factura, configurar recordatorios, cobrar con tarjeta y gestionar tu cuenta en Acme Invoice, paso a paso.'
+    },
+    changelog: {
+      title: 'Novedades de Acme Invoice: funciones y mejoras',
+      description:
+        'Todas las versiones de Acme Invoice en un solo sitio: funciones nuevas, mejoras y correcciones para freelancers, de la más reciente a la más antigua.'
+    }
+  },
   pages: {
     '/': {
       meta: {

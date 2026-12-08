@@ -4,18 +4,45 @@
   "logo": "/logo.svg",
   "legalName": "Acme Invoice SL",
   "contactEmail": "hello@example.com",
-  "socials": { "x": "https://x.com/example", "youtube": "https://www.youtube.com/@example" },
-  "languages": { "default": "en", "others": ["es"] },
-  "sections": { "blog": true, "help": true, "changelog": true, "legal": ["privacy", "terms"] },
-  "routes": { "help": "docs" },
-  "sanity": { "projectId": "abc123xy" },
-  "deploy": { "project": "acme-invoice", "domain": "acme-invoice.example.com" },
+  "socials": {
+    "x": "https://x.com/example",
+    "instagram": "https://www.instagram.com/example",
+    "youtube": "https://www.youtube.com/@example"
+  },
+  "languages": {
+    "default": "en",
+    "others": ["es"]
+  },
+  "sections": {
+    "blog": true,
+    "help": true,
+    "changelog": true,
+    "legal": ["privacy", "terms"]
+  },
+  "routes": {
+    "help": "docs"
+  },
+  "sanity": {
+    "projectId": "abc123xy"
+  },
   "look": {
     "preset": "clean",
-    "fonts": { "body": "Inter", "heading": "Fraunces" },
-    "light": { "accent": "#0f766e", "accentSoft": "#f0fdfa" },
-    "dark": { "accent": "#2dd4bf", "accentSoft": "#042f2e" }
+    "fonts": {
+      "body": "Inter",
+      "heading": "Fraunces"
+    },
+    "light": {
+      "accent": "#0f766e",
+      "accentSoft": "#f0fdfa"
+    },
+    "dark": {
+      "accent": "#2dd4bf",
+      "accentSoft": "#042f2e"
+    }
   },
-  "analytics": { "provider": "plausible", "id": "acme-invoice.example.com" },
+  "analytics": {
+    "provider": "plausible",
+    "id": "acme-invoice.example.com"
+  },
   "credit": true
 }

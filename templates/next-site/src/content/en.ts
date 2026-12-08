@@ -42,6 +42,23 @@ const content: SiteContent = {
       }
     ]
   },
+  sectionMeta: {
+    blog: {
+      title: 'Blog: guides and news from Your Product',
+      description:
+        'Practical guides, lessons learned and product news from the Your Product team, written for the people who use it every day.'
+    },
+    help: {
+      title: 'Your Product help center: guides and answers',
+      description:
+        'Step-by-step guides and answers to common questions about Your Product: getting started, your account, billing and every main feature.'
+    },
+    changelog: {
+      title: 'Your Product changelog: what is new',
+      description:
+        'Every release of Your Product in one place: new features, improvements and fixes, newest first, so you can see what changed and when.'
+    }
+  },
   pages: {
     '/': {
       meta: {

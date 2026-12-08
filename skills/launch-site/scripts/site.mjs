@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 // Creates and reshapes a site from templates/next-site. Every change is driven by site.config.json.
 //
-//   site.mjs create <dir> [--answers answers.json] [--preset clean]   copy the template into an empty folder
+//   site.mjs create <dir> [--answers answers.json] [--settings settings.json] [--preset clean|brand]
+//                                                                      copy the template into an empty folder
 //   site.mjs add-language <code> [--site dir]                          es, fr, pt-BR… (copies the copy to translate)
 //   site.mjs remove-language <code> [--site dir]
 //   site.mjs add-section <blog|help|changelog|legal> [--site dir]
 //   site.mjs remove-section <blog|help|changelog|legal> [--site dir]
 //   site.mjs look <preset> [--site dir]                                apply a look (presets/<name>/preset.json)
+//   site.mjs brand --accent #hex [--background #hex] [--dark-background #hex] [--base clean]
+//                  [--heading-font X] [--body-font Y] [--dry-run] [--json] [--site dir]
+//                                                                      light and dark colours from brand colours
+//   site.mjs settings [--json] | settings set key=value… [--site dir]  local settings (.launch-site/settings.json)
 //   site.mjs fonts [--site dir]                                        rewrite src/app/fonts.ts from look.fonts
 //   site.mjs status [--site dir] [--json]                              what is set up and what is missing
 //   site.mjs doctor [--for local|sanity|vercel|all]                  same as doctor.mjs: tools, sign-ins, network
 //
 // `answers.json` is a partial site.config.json (name, languages, sections, routes, look…); anything it
-// leaves out keeps the template default. Nothing here touches the network.
+// leaves out keeps the template default. `settings.json` goes to the site's local, gitignored
+// .launch-site/settings.json (brief, brand sources, setup answers). Nothing here touches the network.
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
@@ -28,18 +34,23 @@ import {
 import { basename, join, relative, resolve } from 'node:path'
 import {
   PRESETS_DIR,
+  SETTINGS_FILE,
   TEMPLATE_DIR,
   die,
   findSite,
+  loadSettings,
   loadSite,
   merge,
+  migrateDeploy,
   parseArgs,
   readEnvFile,
   readJson,
+  saveSettings,
   saveSite,
   slugify,
   writeJson
 } from './lib.mjs'
+import { brandLook, contrastReport, normalizeHex } from './palette.mjs'
 
 const TOOL = 'site'
 const SECTIONS = ['blog', 'help', 'changelog', 'legal']
@@ -62,6 +73,7 @@ const ALLOWED_EXISTING = new Set([
   'LICENSE',
   'brand',
   'answers.json',
+  'settings.json',
   '.launch-site'
 ])
 const SKIP_COPY = new Set([
@@ -422,7 +434,62 @@ function requireSite() {
       TOOL,
       'no site here (no site.config.json in this folder or above): pass --site <dir> or run `create` first'
     )
+  const moved = migrateDeploy(dir)
+  if (moved?.length)
+    console.log(
+      `moved deploy.${moved.join(', deploy.')} from site.config.json to ${SETTINGS_FILE} (local, not in git)`
+    )
   return dir
+}
+
+// ---------- brand ----------
+
+/**
+ * The look from brand colours: `brand` is `{ colors: { accent, background?, darkBackground? }, base? }`
+ * as saved in the local settings. Returns the new `look` and one note per colour that had to move.
+ */
+function brandedLook(currentLook, brand) {
+  const baseName = brand.base || 'clean'
+  const preset = loadPreset(baseName)
+  let tokens
+  try {
+    tokens = brandLook(preset.look, brand.colors ?? {})
+  } catch (error) {
+    die(TOOL, error.message)
+  }
+  const accent = normalizeHex(brand.colors.accent)
+  const notes = ['light', 'dark']
+    .filter((mode) => tokens[mode].accent !== accent)
+    .map(
+      (mode) =>
+        `${mode} theme: accent ${tokens[mode].accent} instead of ${accent}, so links and labels stay readable (4.5:1)`
+    )
+  const look = {
+    ...currentLook,
+    radius: currentLook?.preset === baseName ? currentLook.radius : preset.look.radius,
+    defaultTheme: brand.defaultTheme ?? preset.look.defaultTheme,
+    light: tokens.light,
+    dark: tokens.dark,
+    preset: 'brand',
+    fonts: brand.fonts ?? currentLook?.fonts ?? preset.fonts
+  }
+  return { look, notes, baseName }
+}
+
+function printLook(look, notes) {
+  for (const mode of ['light', 'dark']) {
+    const t = look[mode]
+    console.log(
+      `${mode}: ${Object.entries(t)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(' · ')}`
+    )
+    const rows = contrastReport(t)
+    console.log(
+      `  contrast: ${rows.map((r) => `${r.text}/${r.bg} ${r.ratio}${r.ok ? '' : ' ✗'}`).join(' · ')}`
+    )
+  }
+  for (const note of notes) console.log(`note: ${note}`)
 }
 
 // ---------- commands ----------
@@ -436,7 +503,11 @@ if (cmd === 'doctor') {
       TOOL,
       `Node.js ${process.versions.node} is too old: install 22.12 or newer (https://nodejs.org), then run this again`
     )
-  if (!arg) die(TOOL, 'usage: site.mjs create <dir> [--answers answers.json] [--preset clean]')
+  if (!arg)
+    die(
+      TOOL,
+      'usage: site.mjs create <dir> [--answers answers.json] [--settings settings.json] [--preset clean|brand]'
+    )
   const dir = resolve(arg)
   mkdirSync(dir, { recursive: true })
   const extra = readdirSync(dir).filter((f) => !ALLOWED_EXISTING.has(f))
@@ -446,12 +517,23 @@ if (cmd === 'doctor') {
       `${dir} isn't empty (${extra.slice(0, 5).join(', ')}${extra.length > 5 ? '…' : ''}). Use an empty folder: this skill creates new sites`
     )
   const answers = flags.answers ? readJson(resolve(flags.answers)) : {}
+  const settingsIn = flags.settings ? readJson(resolve(flags.settings)) : {}
   const presetName = flags.preset || answers.look?.preset || 'clean'
-  const preset = loadPreset(presetName)
+  if (presetName === 'brand' && !settingsIn.brand?.colors?.accent)
+    die(TOOL, '--preset brand needs brand.colors.accent in --settings')
+  const preset = presetName === 'brand' ? null : loadPreset(presetName)
 
   copyTemplate(dir)
   let cfg = loadSite(dir)
-  cfg = merge(cfg, { look: { ...preset.look, fonts: preset.fonts, preset: presetName } })
+  let brandNotes = []
+  if (preset)
+    cfg = merge(cfg, { look: { ...preset.look, fonts: preset.fonts, preset: presetName } })
+  else {
+    const { look, notes } = brandedLook(cfg.look, settingsIn.brand)
+    cfg.look = look
+    brandNotes = notes
+  }
+  if (answers.look?.preset === 'brand') delete answers.look.preset
   cfg = merge(cfg, answers)
   cfg.routes = { ...DEFAULT_ROUTES, ...cfg.routes }
   cfg.languages.others = [
@@ -469,13 +551,26 @@ if (cmd === 'doctor') {
   pkg.name = slugify(cfg.name) || 'my-site'
   writeJson(pkgFile, pkg)
   saveConfig(dir, cfg)
-  if (
-    answers &&
-    flags.answers &&
-    basename(resolve(flags.answers)) === 'answers.json' &&
-    resolve(flags.answers).startsWith(dir)
+  saveSettings(
+    dir,
+    merge(settingsIn, {
+      setup: {
+        ...settingsIn.setup,
+        look: presetName,
+        createdAt: new Date().toISOString()
+      }
+    })
   )
-    rmSync(resolve(flags.answers))
+  for (const [flag, name] of [
+    ['answers', 'answers.json'],
+    ['settings', 'settings.json']
+  ])
+    if (
+      flags[flag] &&
+      basename(resolve(flags[flag])) === name &&
+      resolve(flags[flag]) === join(dir, name)
+    )
+      rmSync(resolve(flags[flag]))
 
   console.log(`created ${dir}`)
   console.log(
@@ -485,6 +580,8 @@ if (cmd === 'doctor') {
     `  sections: ${SECTIONS.filter((s) => (s === 'legal' ? cfg.sections.legal.length : cfg.sections[s])).join(', ') || 'landing page only (no Sanity)'}`
   )
   if (todo.length) console.log(`  translate: ${todo.join(', ')}`)
+  for (const note of brandNotes) console.log(`  note: ${note}`)
+  console.log(`  local settings: ${SETTINGS_FILE} (not in git)`)
   console.log(
     'next: write src/content/<language>.ts from the brief; npm install; `site.mjs fonts` (picks the font subsets once Next.js is installed); npm run check; npm run dev'
   )
@@ -534,6 +631,98 @@ if (cmd === 'doctor') {
   saveConfig(dir, cfg)
   writeFonts(dir, cfg)
   console.log(`look: ${arg} (${preset.description})`)
+} else if (cmd === 'brand') {
+  const dryRun = !!flags['dry-run']
+  const dir = dryRun ? findSite(flags.site) : requireSite()
+  const cfg = dir ? loadSite(dir) : null
+  const saved = dir ? (loadSettings(dir).brand ?? {}) : {}
+  const colors = {
+    ...saved.colors,
+    ...(flags.accent ? { accent: flags.accent } : {}),
+    ...(flags.background ? { background: flags.background } : {}),
+    ...(flags['dark-background'] ? { darkBackground: flags['dark-background'] } : {})
+  }
+  if (!colors.accent)
+    die(
+      TOOL,
+      'usage: site.mjs brand --accent #hex [--background #hex] [--dark-background #hex] [--base clean|bold|developer] [--heading-font X] [--body-font Y] [--dry-run] [--json]'
+    )
+  const currentFonts = cfg?.look.fonts
+  const fonts =
+    flags['heading-font'] || flags['body-font']
+      ? {
+          ...(currentFonts ?? {}),
+          ...(flags['body-font'] ? { body: flags['body-font'] } : {}),
+          ...(flags['heading-font'] ? { heading: flags['heading-font'] } : {})
+        }
+      : saved.fonts
+  const base =
+    flags.base ||
+    saved.base ||
+    (cfg && cfg.look.preset !== 'brand' ? cfg.look.preset : null) ||
+    'clean'
+  const brand = { ...saved, colors, base, ...(fonts ? { fonts } : {}) }
+  const { look, notes } = brandedLook(cfg?.look, brand)
+  if (flags.json)
+    console.log(
+      JSON.stringify(
+        {
+          look,
+          notes,
+          contrast: { light: contrastReport(look.light), dark: contrastReport(look.dark) }
+        },
+        null,
+        2
+      )
+    )
+  else printLook(look, notes)
+  if (!dryRun) {
+    cfg.look = look
+    saveConfig(dir, cfg)
+    saveSettings(dir, { brand })
+    writeFonts(dir, cfg)
+    if (!flags.json)
+      console.log(`look: brand (from ${colors.accent}, base ${base}); saved in site.config.json`)
+  }
+} else if (cmd === 'settings') {
+  const dir = requireSite()
+  if (arg === 'set') {
+    const pairs = positional.slice(2)
+    if (!pairs.length) die(TOOL, 'usage: site.mjs settings set key.path=value …')
+    let patch = {}
+    for (const pair of pairs) {
+      const at = pair.indexOf('=')
+      if (at < 1) die(TOOL, `"${pair}" isn't key=value`)
+      const key = pair.slice(0, at)
+      if (/token|secret|password|apikey|api_key/i.test(key))
+        die(
+          TOOL,
+          `"${key}" looks like a secret: secrets go in .env.local through env.mjs, never here`
+        )
+      const raw = pair.slice(at + 1)
+      let value = raw
+      try {
+        value = JSON.parse(raw)
+      } catch {}
+      const obj = key
+        .split('.')
+        .reverse()
+        .reduce((acc, part) => ({ [part]: acc }), value)
+      patch = merge(patch, obj)
+    }
+    saveSettings(dir, patch)
+    console.log(`saved ${pairs.map((p) => p.split('=')[0]).join(', ')} in ${SETTINGS_FILE}`)
+  } else if (arg) die(TOOL, 'usage: site.mjs settings [--json] | settings set key=value …')
+  else {
+    const settings = loadSettings(dir)
+    if (flags.json) console.log(JSON.stringify(settings, null, 2))
+    else if (!Object.keys(settings).length) console.log(`${SETTINGS_FILE}: empty`)
+    else {
+      console.log(`${SETTINGS_FILE} (local, not in git):`)
+      for (const [k, v] of Object.entries(settings))
+        console.log(`  ${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+    }
+  }
 } else if (cmd === 'fonts') {
   const dir = requireSite()
   const cfg = loadSite(dir)
@@ -559,6 +748,7 @@ if (cmd === 'doctor') {
   const vercel = existsSync(join(dir, '.vercel/project.json'))
     ? readJson(join(dir, '.vercel/project.json'))
     : null
+  const settings = loadSettings(dir)
   const translate = readdirSync(join(dir, 'src/content'))
     .concat(readdirSync(join(dir, 'src/content/ui')).map((f) => `ui/${f}`))
     .filter(
@@ -584,8 +774,23 @@ if (cmd === 'doctor') {
         }
       : 'not needed (landing page only)',
     vercel: vercel
-      ? { projectId: vercel.projectId, orgId: vercel.orgId, domain: cfg.deploy?.domain ?? null }
-      : null,
+      ? {
+          projectId: vercel.projectId,
+          orgId: vercel.orgId,
+          project: settings.vercel?.project ?? null,
+          team: settings.vercel?.team ?? null,
+          plan: settings.vercel?.plan ?? null,
+          domain: settings.vercel?.domain ?? null
+        }
+      : settings.vercel?.plan
+        ? { plan: settings.vercel.plan, linked: false }
+        : null,
+    settings: {
+      file: SETTINGS_FILE,
+      brief: !!settings.brief,
+      brand: settings.brand ?? null,
+      setup: settings.setup ?? null
+    },
     git: remote,
     translate,
     credit: cfg.credit
@@ -602,14 +807,18 @@ if (cmd === 'doctor') {
       console.log(
         `  sanity: ${status.sanity.projectId ? `project ${status.sanity.projectId}/${status.sanity.dataset}` : 'no project yet'} · preview token ${status.sanity.readToken ? 'yes' : 'no'} · webhook secret ${status.sanity.webhookSecret ? 'yes' : 'no'}`
       )
+    const v = status.vercel
     console.log(
-      `  vercel: ${status.vercel ? `linked (${status.vercel.projectId})` : 'not linked'} · git remote: ${status.git ?? 'none'}`
+      `  vercel: ${v?.projectId ? `linked (${v.project ?? v.projectId}${v.plan ? `, ${v.plan}` : ''}${v.domain ? `, ${v.domain}` : ''})` : `not linked${v?.plan ? ` (plan chosen: ${v.plan})` : ''}`} · git remote: ${status.git ?? 'none'}`
+    )
+    console.log(
+      `  local settings (${SETTINGS_FILE}, not in git): brief ${status.settings.brief ? 'yes' : 'no'} · brand ${status.settings.brand?.colors?.accent ?? 'none'}${status.settings.setup?.confirmed ? ' · resources confirmed' : ''}`
     )
     if (translate.length) console.log(`  still to translate: ${translate.join(', ')}`)
   }
 } else {
   die(
     TOOL,
-    'commands: doctor, create, add-language, remove-language, add-section, remove-section, look, fonts, status'
+    'commands: doctor, create, add-language, remove-language, add-section, remove-section, look, brand, settings, fonts, status'
   )
 }

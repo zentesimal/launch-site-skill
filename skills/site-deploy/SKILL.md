@@ -16,15 +16,17 @@ description: >-
 
 Before anything: `npm run build` passes locally, and `node <scripts>/doctor.mjs --for vercel` has no ✗ other than `vercel.login` (signing in is step 1). Fix them first.
 
+Read `node <scripts>/site.mjs settings`: `vercel.*` (plan, team, project, domain, mode) and `github.repo` may already be known, and `setup.confirmed` may list what to create. A confirmed summary that lists Vercel is the consent for what it named: don't ask again for those. **Run on its own** (no confirmed Vercel plan): after step 1, show a short "will create" block and ask once: the team, the project name, the env var names it copies (never values), how it deploys (GitHub remote, a new private repo, or from this computer), and the address (`<slug>.vercel.app` or their domain). Every answer is saved with `site.mjs settings set`, never in `site.config.json`.
+
 ## 1. The plan, then sign in
 
-Before anything is created, ask once (`AskUserQuestion`), with this note in the question: "Vercel's free Hobby plan is for personal, non-commercial use only; Vercel's fair use guidelines say all commercial use needs Pro (about $20 per member per month), and Vercel can shut down Hobby projects. A site for a product or business that makes money belongs on Pro."
+Skip this question when `vercel.plan` is already in the settings (setup asked it). Otherwise, before anything is created, ask once (`AskUserQuestion`), with this note in the question: "Vercel's free Hobby plan is for personal, non-commercial use only; Vercel's fair use guidelines say all commercial use needs Pro (about $20 per member per month), and Vercel can shut down Hobby projects. A site for a product or business that makes money belongs on Pro."
 
 - **"Personal or non-commercial site: Hobby (free)"**
 - **"Commercial site: I have or will get Pro"**: they upgrade the team at vercel.com/account/billing themselves; deploy to that team.
 - **"Not sure"**: give the links (https://vercel.com/docs/limits/fair-use-guidelines, https://vercel.com/docs/plans/hobby), suggest asking Vercel for gray areas, and continue only when they choose.
 
-Never pick the plan for them and never upgrade on their behalf. Then `npx vercel whoami` (the template pins the Vercel CLI as a dev dependency, so `npx vercel` is always the same version). If not signed in, ask the person to run `! npx vercel login` (GitHub sign-in makes step 4 simpler) and wait.
+Never pick the plan for them and never upgrade on their behalf. Save the answer: `node <scripts>/site.mjs settings set vercel.plan=hobby` (or `pro`). Then `npx vercel whoami` (the template pins the Vercel CLI as a dev dependency, so `npx vercel` is always the same version). If not signed in, ask the person to run `! npx vercel login` (GitHub sign-in makes step 4 simpler) and wait.
 
 ## 2. The project
 
@@ -32,7 +34,7 @@ Never pick the plan for them and never upgrade on their behalf. Then `npx vercel
 npx vercel link --yes --project <slug-of-name>            # creates it if it doesn't exist
 ```
 
-With several teams (`npx vercel teams list`), ask which and add `--scope <team>`. Write `deploy.project` (and `deploy.team`) to `site.config.json`. `.vercel/` is gitignored.
+With several teams (`npx vercel teams list`), ask which (or use `vercel.team` from the settings) and add `--scope <team>`. Save them locally: `node <scripts>/site.mjs settings set vercel.project=<slug> vercel.team=<team>`. `.vercel/` and `.launch-site/` are gitignored, so none of it reaches the repo.
 
 ## 3. Env vars
 
@@ -46,10 +48,12 @@ Values go from `.env.local` to Vercel on stdin; production and preview copies ar
 
 ## 4. Deploy
 
-Look at `deploy.mode` (`auto` by default) and `git remote get-url origin`:
+Look at `vercel.mode` in the settings (`auto` when missing) and `git remote get-url origin`:
 
 - **GitHub remote (Git mode, recommended)**: `npx vercel git connect`. From then on every push to the main branch deploys, and pull requests get preview URLs. The code must be on GitHub: if there are uncommitted changes, show `git status` and ask before committing and pushing (`git add -A && git commit -m "…" && git push`); never push without that yes. If Vercel's GitHub app isn't installed for that repo, `git connect` says so: give the person the link it prints.
-- **No remote (CLI mode)**: `npx vercel deploy --prod`. Offer once to put the code on GitHub later for automatic deploys (`gh repo create <name> --private --source . --push` if `gh` is installed, or the steps by hand), then run `vercel git connect`.
+- **No remote (CLI mode)**: `npx vercel deploy --prod`. Offer once to put the code on GitHub later for automatic deploys (`gh repo create <name> --private --source . --push` if `gh` is installed, or the steps by hand), then run `vercel git connect`. A repo listed in the confirmed setup summary is created without asking again.
+
+Save how it deploys: `site.mjs settings set vercel.mode=git github.repo=<owner/name>` (or `vercel.mode=cli`).
 
 Get the production URL from the deploy output (`https://<project>.vercel.app`).
 
@@ -72,7 +76,7 @@ node <scripts>/env.mjs set NEXT_PUBLIC_SITE_URL --value https://<domain or proje
 node <scripts>/env.mjs vercel NEXT_PUBLIC_SITE_URL --env production
 ```
 
-Set `url` in `site.config.json` and `deploy.domain` too, and redeploy (Git mode: commit and push after asking; CLI mode: `npx vercel deploy --prod`).
+Set `url` in `site.config.json` (the site reads it) and `site.mjs settings set vercel.domain=<domain>`, and redeploy (Git mode: commit and push after asking; CLI mode: `npx vercel deploy --prod`).
 
 ## 6. Wire Sanity to the live site (sites with Sanity sections)
 
@@ -90,6 +94,15 @@ node <scripts>/check-site.mjs https://<address>
 ```
 
 Explain every ✗ in plain words with its fix. Then a live test: publish a small change in `<address>/studio`, reload the page after a few seconds, and confirm it changed without a redeploy. `node <scripts>/webhook.mjs --check` shows the webhook's last deliveries (status 200 = working; 401 = the secret on Vercel differs from `.env.local`; 503 = the secret isn't set on Vercel).
+
+## 8. Check the share preview
+
+`check-site.mjs` already fetched the home page and its picture the way Facebook, X, LinkedIn and Slack do (the `share preview:` lines). Then show the person how it will look and how to clear old previews:
+
+- See it as people will: `https://www.opengraph.xyz/url/<the URL, encoded>` (check-site prints the link).
+- **Platforms cache previews.** A link shared before the site was live (or before a fix) keeps its old, empty preview: LinkedIn for about 7 days unless refreshed in its Post Inspector (`https://www.linkedin.com/post-inspector/inspect/<encoded URL>`, also printed); Slack, X and Facebook refetch after a while (Facebook's Sharing Debugger has a "Scrape again" button).
+- **Share the production address** (`<project>.vercel.app` or the domain), never a deployment URL like `<project>-<hash>-<team>.vercel.app`: Vercel protects those with a login by default (Deployment Protection), so platforms get a 401 and show nothing. check-site reports that as `share preview: page … 401`.
+- Every page has its own card: its `meta.title` on the generated picture (`/og`), or the post's cover picture from Sanity. A designed picture for the home page goes in `public/` and `"ogImage": "/og.png"` in `site.config.json` (1200×630, under 300 KB so WhatsApp shows it too).
 
 End with: the live URL, the Studio URL, how deploys happen from now on (push, or `npx vercel deploy --prod`), and anything left (DNS propagation, legal drafts to publish).
 
