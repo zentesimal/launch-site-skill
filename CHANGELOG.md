@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-08)
 
 - **Your brand at setup**: before the questions, one message asks for what the brief lacks: logo, brand colours, Instagram and other profiles, your current site, sites whose look you like, fonts. The skill reads the links (or screenshots in `brand/` when a site blocks it), picks an accent colour, and offers "From my brand" as the first look.
 - **`site.mjs brand --accent <hex> [--background <hex>]`** derives all light and dark colours from your brand colours, with text contrast of at least 4.5:1 everywhere the site puts text on colour. A colour that would be unreadable as is (a yellow on white) is darkened or lightened just enough, and the command says so. `--dry-run` previews it; `create --preset brand` uses it.
