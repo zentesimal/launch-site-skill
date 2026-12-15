@@ -7,7 +7,7 @@
 // --for picks the stage you're about to run (default: local). Each stage includes the ones before it:
 //   local   build and run the site on this computer (no accounts), and Playwright for screenshots
 //   sanity  + the Sanity CLI sign-in and api.sanity.io
-//   vercel  + the Vercel CLI sign-in, api.vercel.com, and git for deploys on every push
+//   vercel  + the Vercel CLI sign-in, api.vercel.com, git, and whether the linked project deploys on push
 //   all     every check, including the optional GitHub CLI
 //
 // Deterministic: the same checks in the same order, each with a fixed id, a status (ok, warn, fail,
@@ -290,15 +290,16 @@ if (level >= 2) {
     process.env.APPDATA && join(process.env.APPDATA, 'com.vercel.cli', 'Data'),
     process.env.APPDATA && join(process.env.APPDATA, 'com.vercel.cli')
   ].filter(Boolean)
-  let vercelIn = !!process.env.VERCEL_TOKEN
+  let vercelToken = process.env.VERCEL_TOKEN || null
   for (const dir of dataDirs) {
-    if (vercelIn) break
+    if (vercelToken) break
     const auth = join(dir, 'auth.json')
     if (!existsSync(auth)) continue
     try {
-      vercelIn = !!JSON.parse(readFileSync(auth, 'utf8')).token
+      vercelToken = JSON.parse(readFileSync(auth, 'utf8')).token || null
     } catch {}
   }
+  const vercelIn = !!vercelToken
   if (vercelIn) add('vercel.login', true, 'ok', 'signed in to the Vercel CLI')
   else
     add(
@@ -334,6 +335,41 @@ if (level >= 2) {
           : 'Optional: put the site on GitHub to deploy on every push (`gh repo create <name> --private --source . --push`)'
       )
     }
+  }
+
+  // A linked project that isn't connected to the GitHub repo deploys only from this computer, so
+  // pushes look fine on GitHub but never reach the live site.
+  const linkFile = site && join(site, '.vercel', 'project.json')
+  if (linkFile && existsSync(linkFile) && vercelToken) {
+    let project = null
+    try {
+      const { projectId, orgId } = JSON.parse(readFileSync(linkFile, 'utf8'))
+      const team = orgId?.startsWith('team_') ? `?teamId=${orgId}` : ''
+      const res = await fetch(`https://api.vercel.com/v9/projects/${projectId}${team}`, {
+        headers: { Authorization: `Bearer ${vercelToken}` },
+        signal: AbortSignal.timeout(8000)
+      })
+      if (res.ok) project = await res.json()
+    } catch {}
+    const remote = runExe('git', ['-C', site, 'remote', 'get-url', 'origin'])
+    if (!project)
+      add('vercel.git', false, 'skip', 'could not read the Vercel project to see how it deploys')
+    else if (project.link?.repo)
+      add(
+        'vercel.git',
+        false,
+        'ok',
+        `Vercel deploys on every push to ${[project.link.org, project.link.repo].filter(Boolean).join('/')}`
+      )
+    else if (remote && /github\.com/.test(remote))
+      add(
+        'vercel.git',
+        false,
+        'warn',
+        `Vercel project "${project.name}" isn't connected to the GitHub repo: pushes don't update the live site, only \`npx vercel deploy --prod\` does`,
+        "Run `npx vercel git connect` in the site folder. If it says Vercel can't reach the repo, give Vercel's GitHub app access to it at https://github.com/apps/vercel/installations/new (for an organization, an owner may have to approve), then run it again"
+      )
+    else add('vercel.git', false, 'skip', 'no GitHub remote: the site deploys from this computer')
   }
 }
 

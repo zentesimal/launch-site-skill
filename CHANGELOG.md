@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 (2026-12-15)
+
+- **Pushes deploy, or you're told they don't**: `site-deploy` puts the code on GitHub first, connects it to Vercel, and makes the first deploy with a push. When `vercel git connect` fails because Vercel's GitHub app can't see the repo (a new private repo, or an organization that gave the app only some repositories), it gives the link to grant access and waits, instead of quietly deploying from your computer. Deploying from your computer is still there when you choose it, and the closing message says that pushing won't update the site.
+- **`doctor.mjs --for vercel` checks how the site deploys** (`vercel.git`): ✓ with the repo when Vercel deploys on every push, `!` with the fix when the project has a GitHub remote but isn't connected. `site-deploy` offers to connect when it sees that.
+- **`npm run deploy`** in the site runs `vercel deploy --prod`, and `site.mjs status` says whether the site deploys on push or with that command.
+
 ## 0.2.1 (2026-12-15)
 
 - **The first deploy no longer serves a 404**: the site ships a `vercel.json` with `"framework": "nextjs"`. A Vercel project created by `vercel link --yes` could get the "Other" preset, so the deploy was Ready but every page answered 404. Sites made with 0.2.0 or earlier get the file from the next `site.mjs` command, which says so. `site-deploy` explains the symptom, and `check-site.mjs` names the cause when the home page gets Vercel's `NOT_FOUND`. Fixes [#1](https://github.com/zentesimal/launch-site-skill/issues/1).

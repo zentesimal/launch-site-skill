@@ -785,7 +785,8 @@ if (cmd === 'doctor') {
           project: settings.vercel?.project ?? null,
           team: settings.vercel?.team ?? null,
           plan: settings.vercel?.plan ?? null,
-          domain: settings.vercel?.domain ?? null
+          domain: settings.vercel?.domain ?? null,
+          mode: settings.vercel?.mode ?? null
         }
       : settings.vercel?.plan
         ? { plan: settings.vercel.plan, linked: false }
@@ -814,7 +815,7 @@ if (cmd === 'doctor') {
       )
     const v = status.vercel
     console.log(
-      `  vercel: ${v?.projectId ? `linked (${v.project ?? v.projectId}${v.plan ? `, ${v.plan}` : ''}${v.domain ? `, ${v.domain}` : ''})` : `not linked${v?.plan ? ` (plan chosen: ${v.plan})` : ''}`} · git remote: ${status.git ?? 'none'}`
+      `  vercel: ${v?.projectId ? `linked (${v.project ?? v.projectId}${v.plan ? `, ${v.plan}` : ''}${v.domain ? `, ${v.domain}` : ''}${v.mode === 'git' ? ', deploys on push' : v.mode === 'cli' ? ', deploys with `npm run deploy`' : ''})` : `not linked${v?.plan ? ` (plan chosen: ${v.plan})` : ''}`} · git remote: ${status.git ?? 'none'}`
     )
     console.log(
       `  local settings (${SETTINGS_FILE}, not in git): brief ${status.settings.brief ? 'yes' : 'no'} · brand ${status.settings.brand?.colors?.accent ?? 'none'}${status.settings.setup?.confirmed ? ' · resources confirmed' : ''}`

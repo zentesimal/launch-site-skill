@@ -7,7 +7,8 @@ description: >-
   the DNS records to set, then adds the production CORS origin and the Sanity webhook so published
   content refreshes pages, the sitemap, RSS and llms.txt at once, and checks the live site. Use for
   "deploy", "go live", "put it on Vercel", "connect my domain", "content doesn't update on the live
-  site", "set up the webhook" or "check the live site".
+  site", "pushing doesn't update the site", "connect GitHub to Vercel", "set up the webhook" or
+  "check the live site".
 ---
 
 # Deploy on Vercel
@@ -50,12 +51,21 @@ Values go from `.env.local` to Vercel on stdin; production and preview copies ar
 
 ## 4. Deploy
 
-Look at `vercel.mode` in the settings (`auto` when missing) and `git remote get-url origin`:
+Look at `vercel.mode` in the settings (`auto` when missing), `github.repo`, and `git remote get-url origin`. Git mode is the goal whenever the code is or will be on GitHub: every push to the main branch deploys and pull requests get preview URLs. Uploading from this computer is the fallback, never a silent one.
 
-- **GitHub remote (Git mode, recommended)**: `npx vercel git connect`. From then on every push to the main branch deploys, and pull requests get preview URLs. The code must be on GitHub: if there are uncommitted changes, show `git status` and ask before committing and pushing (`git add -A && git commit -m "…" && git push`); never push without that yes. If Vercel's GitHub app isn't installed for that repo, `git connect` says so: give the person the link it prints.
-- **No remote (CLI mode)**: `npx vercel deploy --prod`. Offer once to put the code on GitHub later for automatic deploys (`gh repo create <name> --private --source . --push` if `gh` is installed, or the steps by hand), then run `vercel git connect`. A repo listed in the confirmed setup summary is created without asking again.
+**Already in CLI mode with a GitHub remote** (`vercel.mode=cli`, or `doctor.mjs --for vercel` shows `! vercel.git`): before anything else, say that pushes don't update the live site and offer once to connect it (steps 2–3 below).
 
-Save how it deploys: `site.mjs settings set vercel.mode=git github.repo=<owner/name>` (or `vercel.mode=cli`).
+### Git mode
+
+1. **Code on GitHub first.** With a remote, push what's there (show `git status` and ask before the first commit and push, unless the confirmed summary covered it). With a new repo in the confirmed summary, create it now: `gh repo create <owner>/<name> --private --source . --push`. Save `github.repo=<owner/name>`.
+2. **Connect:** `npx vercel git connect`. It fails when Vercel's GitHub app can't see the repo, which is the usual case for a **new private repo** and for repos in an **organization** where the app was installed for "Only select repositories". Don't fall back: tell the person, in one message, to open https://github.com/apps/vercel/installations/new, pick the account or organization, and give it access to this repo (for an organization, an owner may have to approve). Wait for them, then run `git connect` again. Only if they say they'd rather not, use CLI mode, and say in that message that pushes won't deploy until it's connected.
+3. **First deploy from Git:** `git commit --allow-empty -m "Deploy on Vercel" && git push` (or push the pending commits). Find it with `npx vercel ls <project>` and wait for **Ready**. `node <scripts>/doctor.mjs --for vercel` should now show `✓ vercel.git`.
+
+Save it: `site.mjs settings set vercel.mode=git github.repo=<owner/name>`.
+
+### CLI mode (no GitHub, or the person chose it)
+
+`npx vercel deploy --prod` (the site's `npm run deploy` runs the same). Save `site.mjs settings set vercel.mode=cli`. Offer once to put the code on GitHub for automatic deploys; a repo listed in the confirmed summary is created without asking again, then follow Git mode from step 2.
 
 Get the production URL from the deploy output (`https://<project>.vercel.app`).
 
@@ -78,7 +88,7 @@ node <scripts>/env.mjs set NEXT_PUBLIC_SITE_URL --value https://<domain or proje
 node <scripts>/env.mjs vercel NEXT_PUBLIC_SITE_URL --env production
 ```
 
-Set `url` in `site.config.json` (the site reads it) and `site.mjs settings set vercel.domain=<domain>`, and redeploy (Git mode: commit and push after asking; CLI mode: `npx vercel deploy --prod`).
+Set `url` in `site.config.json` (the site reads it) and `site.mjs settings set vercel.domain=<domain>`, and redeploy (Git mode: commit and push after asking; CLI mode: `npm run deploy`).
 
 ## 6. Wire Sanity to the live site (sites with Sanity sections)
 
@@ -106,11 +116,12 @@ Explain every ✗ in plain words with its fix. Then a live test: publish a small
 - **Share the production address** (`<project>.vercel.app` or the domain), never a deployment URL like `<project>-<hash>-<team>.vercel.app`: Vercel protects those with a login by default (Deployment Protection), so platforms get a 401 and show nothing. check-site reports that as `share preview: page … 401`.
 - Every page has its own card: its `meta.title` on the generated picture (`/og`), or the post's cover picture from Sanity. A designed picture for the home page goes in `public/` and `"ogImage": "/og.png"` in `site.config.json` (1200×630, under 300 KB so WhatsApp shows it too).
 
-End with: the live URL, the Studio URL, how deploys happen from now on (push, or `npx vercel deploy --prod`), and anything left (DNS propagation, legal drafts to publish).
+End with: the live URL, the Studio URL, how deploys happen from now on ("push to main" in Git mode, or "run `npm run deploy`: pushing to GitHub doesn't update the site" in CLI mode), and anything left (DNS propagation, legal drafts to publish).
 
 ## Rules
 
 - Ask before the first commit and push, and before adding a domain.
+- Never switch to CLI mode on your own when `git connect` fails: give the GitHub app link and wait, and if the person picks CLI mode, say that pushes won't deploy.
 - Never print secrets; env values only move through `env.mjs`.
 - Never delete Vercel projects, domains or env vars.
 - `npx vercel` and `npx sanity` have their own usage telemetry; `npx vercel telemetry disable` and `npx sanity telemetry disable` turn it off if the person asks.
