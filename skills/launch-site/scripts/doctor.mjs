@@ -5,10 +5,10 @@
 //   doctor.mjs [--for local|sanity|vercel|all] [--site dir] [--json]
 //
 // --for picks the stage you're about to run (default: local). Each stage includes the ones before it:
-//   local   build and run the site on this computer (no accounts)
+//   local   build and run the site on this computer (no accounts), and Playwright for screenshots
 //   sanity  + the Sanity CLI sign-in and api.sanity.io
 //   vercel  + the Vercel CLI sign-in, api.vercel.com, and git for deploys on every push
-//   all     every check, including the optional ones for screenshots and GitHub
+//   all     every check, including the optional GitHub CLI
 //
 // Deterministic: the same checks in the same order, each with a fixed id, a status (ok, warn, fail,
 // skip) and a fixed message and fix for this OS. Exit code 0 when no required check fails, 1 when one
@@ -202,6 +202,40 @@ if (site) {
   )
 }
 
+// Screenshots are part of setup (site-landing), so this is checked from the first stage.
+let playwright = null
+try {
+  playwright = createRequire(join(SKILL_DIR, 'package.json'))('playwright')
+} catch {}
+const playwrightFix = `Run \`npm install && npx playwright install chromium\` in ${resolve(SKILL_DIR)}, or the screenshots are taken with the browser tool instead`
+if (!playwright)
+  add(
+    'playwright',
+    false,
+    'warn',
+    'Playwright not installed: takes the screenshots automatically',
+    playwrightFix
+  )
+else {
+  const exe = (() => {
+    try {
+      return playwright.chromium.executablePath()
+    } catch {
+      return null
+    }
+  })()
+  if (exe && existsSync(exe))
+    add('playwright', false, 'ok', 'Playwright and Chromium installed (screenshots)')
+  else
+    add(
+      'playwright',
+      false,
+      'warn',
+      'Playwright installed but Chromium is missing',
+      `Run \`npx playwright install chromium\` in ${resolve(SKILL_DIR)}`
+    )
+}
+
 // ---------- sanity ----------
 
 if (level >= 1) {
@@ -314,38 +348,6 @@ if (level >= 3) {
     gh ? gh.split('\n')[0] : 'GitHub CLI not found: creates the GitHub repo from the terminal',
     gh ? '' : HINT.gh[OS]
   )
-
-  let playwright = null
-  try {
-    playwright = createRequire(join(SKILL_DIR, 'package.json'))('playwright')
-  } catch {}
-  if (!playwright)
-    add(
-      'playwright',
-      false,
-      'warn',
-      'Playwright not installed: takes the screenshots automatically',
-      `Run \`npm install\` in ${resolve(SKILL_DIR)}, then \`npx playwright install chromium\``
-    )
-  else {
-    const exe = (() => {
-      try {
-        return playwright.chromium.executablePath()
-      } catch {
-        return null
-      }
-    })()
-    if (exe && existsSync(exe))
-      add('playwright', false, 'ok', 'Playwright and Chromium installed (screenshots)')
-    else
-      add(
-        'playwright',
-        false,
-        'warn',
-        'Playwright installed but Chromium is missing',
-        'Run `npx playwright install chromium`'
-      )
-  }
 }
 
 // ---------- report ----------

@@ -36,6 +36,8 @@ npx vercel link --yes --project <slug-of-name>            # creates it if it doe
 
 With several teams (`npx vercel teams list`), ask which (or use `vercel.team` from the settings) and add `--scope <team>`. Save them locally: `node <scripts>/site.mjs settings set vercel.project=<slug> vercel.team=<team>`. `.vercel/` and `.launch-site/` are gitignored, so none of it reaches the repo.
 
+The site's `vercel.json` sets `"framework": "nextjs"`. Without it, a project that `vercel link --yes` creates can get the **Other** preset, and every page answers 404 (`x-vercel-error: NOT_FOUND`) even though the deploy is Ready. Sites made before 0.2.1 get the file from any `site.mjs` command; commit it before deploying. If `npx vercel project inspect <slug>` still shows `Framework Preset  Other`, set it to Next.js in the project settings (Build and Deployment).
+
 ## 3. Env vars
 
 ```bash

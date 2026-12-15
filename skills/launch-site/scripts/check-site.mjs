@@ -33,7 +33,13 @@ async function get(url, init) {
     const res = await fetch(url, { redirect: 'manual', ...init })
     const type = res.headers.get('content-type') || ''
     const body = /text|xml|json|javascript/.test(type) ? await res.text() : ''
-    return { status: res.status, type, body, location: res.headers.get('location') }
+    return {
+      status: res.status,
+      type,
+      body,
+      location: res.headers.get('location'),
+      vercelError: res.headers.get('x-vercel-error')
+    }
   } catch (error) {
     return { status: 0, type: '', body: '', error: error.message }
   }
@@ -202,7 +208,12 @@ async function checkSharePreview(pageUrl) {
 }
 
 const home = await get(base + '/')
-if (home.status !== 200) {
+if (home.status === 404 && home.vercelError === 'NOT_FOUND') {
+  fail(
+    'home page',
+    'HTTP 404 from Vercel (NOT_FOUND): the project likely has the "Other" framework preset, so the Next.js build is never served. Add vercel.json with "framework": "nextjs" (any `site.mjs` command adds it) and deploy again'
+  )
+} else if (home.status !== 200) {
   fail('home page', `HTTP ${home.status} ${home.error ?? ''}`)
 } else ok('home page')
 

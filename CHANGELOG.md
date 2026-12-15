@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-15)
+
+- **The first deploy no longer serves a 404**: the site ships a `vercel.json` with `"framework": "nextjs"`. A Vercel project created by `vercel link --yes` could get the "Other" preset, so the deploy was Ready but every page answered 404. Sites made with 0.2.0 or earlier get the file from the next `site.mjs` command, which says so. `site-deploy` explains the symptom, and `check-site.mjs` names the cause when the home page gets Vercel's `NOT_FOUND`. Fixes [#1](https://github.com/zentesimal/launch-site-skill/issues/1).
+- **`doctor.mjs` checks Playwright from the first stage**: screenshots are part of setup, so a missing Playwright or Chromium now shows as `!` with the fix before setup starts, not only with `--for all`.
+
 ## 0.2.0 (2026-12-08)
 
 - **Your brand at setup**: before the questions, one message asks for what the brief lacks: logo, brand colours, Instagram and other profiles, your current site, sites whose look you like, fonts. The skill reads the links (or screenshots in `brand/` when a site blocks it), picks an accent colour, and offers "From my brand" as the first look.

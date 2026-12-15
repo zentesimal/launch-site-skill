@@ -37,6 +37,7 @@ import {
   SETTINGS_FILE,
   TEMPLATE_DIR,
   die,
+  ensureVercelJson,
   findSite,
   loadSettings,
   loadSite,
@@ -438,6 +439,10 @@ function requireSite() {
   if (moved?.length)
     console.log(
       `moved deploy.${moved.join(', deploy.')} from site.config.json to ${SETTINGS_FILE} (local, not in git)`
+    )
+  if (ensureVercelJson(dir))
+    console.log(
+      'added vercel.json ("framework": "nextjs") so Vercel builds and serves the site as Next.js'
     )
   return dir
 }

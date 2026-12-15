@@ -137,6 +137,18 @@ export function migrateDeploy(dir) {
   return Object.keys(vercel)
 }
 
+/**
+ * Sites made before 0.2.1 have no vercel.json. Without `"framework": "nextjs"`, a project that
+ * `vercel link --yes` creates can get the "Other" preset and serve a 404 for every page. Writes the
+ * file when it's missing and returns true; leaves an existing one alone.
+ */
+export function ensureVercelJson(dir) {
+  const file = join(dir, 'vercel.json')
+  if (existsSync(file)) return false
+  writeJson(file, { $schema: 'https://openapi.vercel.sh/vercel.json', framework: 'nextjs' })
+  return true
+}
+
 const WIN = process.platform === 'win32'
 const quoteWin = (a) => (/[\s"&|<>^()]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a)
 
