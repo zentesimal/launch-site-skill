@@ -1,10 +1,16 @@
-# Launch Site: your website from a short brief, with a CMS and hosting
+# Launch Site: open-source AI website builder for Claude Code
 
-**Turn a few lines about your product into a fast website: a landing page in your words, plus a blog, help center, changelog and legal pages you edit in Sanity, live on Vercel.** One or several languages, SEO done, and new posts show up without a redeploy. For solopreneurs, indie hackers and vibecoders who want a real site today and a stack they can grow.
+[![skills.sh](https://skills.sh/b/zentesimal/launch-site-skill)](https://skills.sh/zentesimal/launch-site-skill)
+
+**English** · [Español](docs/i18n/README.es.md) · [简体中文](docs/i18n/README.zh-CN.md)
+
+**An open-source website builder that runs in Claude Code and turns a few lines about your product into a fast Next.js website: a landing page in your words, plus a blog, help center, changelog and legal pages, live on Vercel.** A free, open-source [alternative to Lovable, v0 and Framer](#how-launch-site-compares-with-lovable-v0-framer-and-open-source-builders) for marketing and content websites, with code you own. One or several languages, SEO done, and new posts show up without a redeploy. For solopreneurs, indie hackers and vibecoders who want a real site today and a stack they can grow.
 
 **How it runs today:** as a set of [Claude Code](https://claude.com/claude-code) skills you install as a plugin. The site it builds is plain Next.js and Sanity code that's yours, with no lock-in to this tool. Other ways to run it are on the [roadmap](#roadmap).
 
 Built and used by [Zentesimal](https://zentesimal.com/?utm_source=github&utm_medium=oss&utm_campaign=launch-site-skill), AI agents for customer support. It packages the setup behind our own website. Free and MIT-licensed.
+
+[Quickstart](#quickstart) · [Use cases](#use-cases) · [Alternatives](#how-launch-site-compares-with-lovable-v0-framer-and-open-source-builders) · [Guides](#guides) · [FAQ](#faq) · [Costs](#plans-and-costs) · [Requirements](#requirements)
 
 ![A site made from the example brief: the landing page, dark mode and the Spanish version](docs/demo.gif)
 
@@ -15,6 +21,12 @@ Built and used by [Zentesimal](https://zentesimal.com/?utm_source=github&utm_med
    ```
    /plugin marketplace add zentesimal/launch-site-skill
    /plugin install launch-site@launch-site-skill
+   ```
+
+   Or with the [skills CLI](https://skills.sh/docs):
+
+   ```bash
+   npx skills add zentesimal/launch-site-skill
    ```
 
    Or clone this repo and run `claude --plugin-dir <path-to-the-clone>`.
@@ -44,6 +56,31 @@ Try it with no brief of your own: [`examples/acme-invoice/`](examples/acme-invoi
 - **Share previews that show up**: Open Graph and X card tags on every page, and a generated 1200×630 picture per page with your logo, colours and fonts, cached for a year so platforms never time out on it. `check-site.mjs` fetches it the way Facebook, X, LinkedIn and Slack do.
 - **Fast and accessible**: static pages, Tailwind CSS, light and dark themes, a 16px gutter and no sideways scrolling on phones, skip link, visible focus.
 - **Yours**: plain Next.js code in your folder. No lock-in to this skill: once it's made, it's a normal Next.js + Sanity project.
+
+## Use cases
+
+- **Launch a product website from a brief:** a landing page with your features, pricing and FAQ, running on your computer before you open any account. See [how to build a website with Claude Code](docs/build-a-website-with-claude-code.md).
+- **Start a company blog you own:** posts in Sanity with authors, topics, RSS and structured data, on your own domain.
+- **Add a help center and a changelog to the same site:** one CMS and one design instead of a separate tool for each.
+- **Publish in several languages:** the same pages at `/`, `/es`, `/fr`…, with hreflang links and translated site texts.
+- **Make landing pages per audience:** `/pricing` or `/for-agencies` is one entry in a content file, with its own title, description and share picture.
+- **Start from a Next.js and Sanity template:** use the app on its own, with or without Claude. See [the Next.js and Sanity starter](docs/nextjs-sanity-starter-template.md).
+
+It makes new content websites. It doesn't build web apps, online stores, logins or contact forms, and it can't yet be added to a site you already have ([roadmap](#roadmap)).
+
+## How Launch Site compares with Lovable, v0, Framer and open-source builders
+
+| Option                                                                                           | What it is                                                                                                                                   | Best when                                                                                            |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [Lovable](https://lovable.dev)                                                                   | Hosted AI platform that builds full-stack web apps from a chat, priced by credits, with Git sync for the code                                | You're building an app with a backend, a database and user accounts                                  |
+| [v0](https://v0.app)                                                                             | Vercel's hosted AI builder for interfaces and full-stack apps in Next.js and React, deployed to Vercel                                       | You want to prompt, preview and edit an interface in the browser                                     |
+| [Framer](https://www.framer.com)                                                                 | Hosted visual site builder with a CMS, hosting and AI agents                                                                                 | You want to design on a canvas and never touch code                                                  |
+| [bolt.diy](https://github.com/stackblitz-labs/bolt.diy), [Dyad](https://github.com/dyad-sh/dyad) | Open-source AI app builders you run yourself with your own model keys                                                                        | You want a Lovable-style app builder on your computer                                                |
+| [HugoBlox](https://github.com/HugoBlox/kit)                                                      | Open-source site framework on Hugo, with AI page generation and content in Markdown files                                                    | You want a static site with no database and everything in Markdown                                   |
+| [Croftweaver](https://github.com/karero/croftweaver)                                             | Open-source website skills for Claude Code, Codex and Antigravity that build an Astro site on Cloudflare                                     | You prefer Astro and Cloudflare, or use Codex or Antigravity                                         |
+| **This repo**                                                                                    | Open-source Claude Code skills that build a Next.js site with a landing page, blog, help center, changelog and legal pages, hosted on Vercel | You use Claude Code and want a content website whose code is yours, with a CMS other people can edit |
+
+Reviewed in December 2026 from each product's own page or repository.
 
 ## The skills
 
@@ -141,7 +178,7 @@ node skills/launch-site/scripts/doctor.mjs --for all     # or --for local | sani
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A Sanity account (free plan)                                                               | blog, help center, changelog, legal pages, `/studio`            | Signs in from the terminal (`npx sanity login`). Calls `api.sanity.io` and your project's API and CDN. Without it the sections show "nothing here yet". See [Plans and costs](#plans-and-costs) |
 | A Vercel account (Hobby is free for personal sites; **a commercial site needs Pro**)       | the live site, deploys on every push, previews on pull requests | Signs in from the terminal (`npx vercel login`). Calls `api.vercel.com`. See [Plans and costs](#plans-and-costs)                                                                                |
-| A GitHub repository                                                                        | deploys on every push                                           | `vercel git connect`; without it the skill deploys from your computer                                                                                                                           |
+| A GitHub repository                                                                        | deploys on every push                                           | The skill connects it with `vercel git connect` and asks you to give Vercel access if it can't see the repository. Without one, it deploys from your computer                                   |
 | A domain                                                                                   | your own address                                                | You set two DNS records at your registrar; the skill shows them                                                                                                                                 |
 | Playwright (`npm install` in `skills/launch-site`, then `npx playwright install chromium`) | automatic screenshots                                           | Without it, Claude uses its browser tool or skips them                                                                                                                                          |
 | Analytics (Vercel, Plausible or Google Analytics)                                          | visitor stats                                                   | Off by default. Google Analytics loads only after a visitor accepts the cookie banner                                                                                                           |
@@ -160,7 +197,41 @@ The site uses the same Sanity schema as these, so they publish into it with no m
 
 ## Use the template without Claude
 
-[`templates/next-site/`](templates/next-site/) is a complete Next.js app. Copy it, put your copy in `src/content/en.ts` and your settings in `site.config.json`, then `npm install && npm run dev`. The scripts in `skills/launch-site/scripts/` (`site.mjs`, `env.mjs`, `seed.mjs`, `check-site.mjs`) run from a plain terminal too.
+[`templates/next-site/`](templates/next-site/) is a complete Next.js app. Copy it, rename `gitignore.template` to `.gitignore`, put your copy in `src/content/en.ts` and your settings in `site.config.json`, then `npm install && npm run dev`. The scripts in `skills/launch-site/scripts/` (`site.mjs`, `env.mjs`, `seed.mjs`, `check-site.mjs`) run from a plain terminal too.
+
+## Guides
+
+- [How to build a website with Claude Code](docs/build-a-website-with-claude-code.md): from a brief to a live site, what each step creates and what it costs.
+- [Next.js and Sanity starter template](docs/nextjs-sanity-starter-template.md): the landing page, blog, help center and changelog as a plain template, with its content model.
+
+## FAQ
+
+**Can Claude Code build a full website?**
+Yes. With these skills it writes the copy, builds a Next.js site, runs it on your computer and, if you want, creates the Sanity project and deploys to Vercel. You confirm one summary before anything is created.
+
+**How much does it cost to build a website with Claude Code?**
+This project is free. You need access to Claude Code, which is part of Claude's paid plans ([prices](https://claude.com/pricing)). A site on your computer needs nothing else. To go live, Sanity has a free plan, Vercel is free for personal sites and about $20 per member per month for commercial ones, and a domain is optional. See [Plans and costs](#plans-and-costs).
+
+**Do I need to know how to code?**
+Not for the usual path: you answer questions in plain language and edit posts and articles in Sanity Studio. You do need Claude Code and Node.js installed. Landing page copy lives in a code file, which you can ask Claude to change.
+
+**Is it an open-source alternative to Lovable or v0?**
+For content websites, yes. For web apps with logins or a database, no: Lovable, v0, bolt.diy or Dyad fit better. See the [comparison](#how-launch-site-compares-with-lovable-v0-framer-and-open-source-builders).
+
+**Do I own the code, and what happens if I stop using the skill?**
+The site is plain Next.js code in your folder and it keeps working without the skill. Your blog and help articles live in your own Sanity project.
+
+**Do I need Sanity?**
+Only for the blog, help center, changelog and legal pages. A landing page alone needs no Sanity account.
+
+**Can I host it somewhere other than Vercel?**
+The skills only deploy to Vercel today. Netlify and Cloudflare are ideas on the [roadmap](#roadmap).
+
+**Can I use it without Claude Code?**
+The skills need Claude Code. The [template](#use-the-template-without-claude) and its scripts run without it.
+
+**Will it invent testimonials or numbers for my page?**
+Its instructions forbid it: testimonials, customer logos, figures and prices you didn't give are left out. Read the copy before you publish, as with anything an AI writes.
 
 ## Roadmap
 
@@ -197,4 +268,4 @@ What links back to us, and how to turn it off:
 
 ## License
 
-MIT for code and docs ([LICENSE](LICENSE)). Packages the site installs and the fonts it downloads keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). The Zentesimal name and logo are trademarks and aren't covered by the MIT licence. Next.js and Vercel are trademarks of Vercel, Inc.; Sanity is a trademark of Sanity AS; Google Fonts and YouTube are trademarks of Google LLC. This project isn't affiliated with or endorsed by any of them.
+MIT for code and docs ([LICENSE](LICENSE)). Packages the site installs and the fonts it downloads keep their own licences ([THIRD_PARTY.md](THIRD_PARTY.md)). The Zentesimal name and logo are trademarks and aren't covered by the MIT licence. Next.js and Vercel are trademarks of Vercel, Inc.; Sanity is a trademark of Sanity AS; Google Fonts and YouTube are trademarks of Google LLC. Other product names belong to their owners. This project isn't affiliated with or endorsed by any of them.
