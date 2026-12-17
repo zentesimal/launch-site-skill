@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 (2026-12-17)
+
+- **Half the JavaScript on every page**: the Sanity preview tools (visual editing and the "Exit preview" button) now load only in draft mode. Before, every visitor downloaded them: on a new site's home page, JavaScript goes from 1,158 KB to 616 KB (377 to 192 KB gzipped). Sites made with 0.2.2 or earlier can copy `src/components/site/preview-tools.tsx` and the last lines of `src/app/[locale]/layout.tsx`.
+- **Fewer fonts to download**: `fonts.ts` preloads only the `latin` subset, and adds `latin-ext` only when a language needs it (Polish, Czech, Turkish, Romanian and others). `add-language` and `remove-language` now rewrite `fonts.ts` too.
+
 ## 0.2.2 (2026-12-15)
 
 - **Pushes deploy, or you're told they don't**: `site-deploy` puts the code on GitHub first, connects it to Vercel, and makes the first deploy with a push. When `vercel git connect` fails because Vercel's GitHub app can't see the repo (a new private repo, or an organization that gave the app only some repositories), it gives the link to grant access and waits, instead of quietly deploying from your computer. Deploying from your computer is still there when you choose it, and the closing message says that pushing won't update the site.

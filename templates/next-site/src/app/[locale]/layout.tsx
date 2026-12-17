@@ -2,16 +2,15 @@ import type { Metadata, Viewport } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { Analytics } from '@/components/site/analytics'
-import { ExitPreview } from '@/components/site/exit-preview'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
+import { PreviewTools } from '@/components/site/preview-tools'
 import { ThemeProvider } from '@/components/site/theme-provider'
 import { ThemeStyle } from '@/components/site/theme-style'
 import { site } from '@/config/site'
 import { getContent } from '@/content'
 import { getUi } from '@/content/ui'
 import { isLocale, localeTag, locales } from '@/lib/i18n'
-import { VisualEditing } from 'next-sanity/visual-editing'
 import { fontVariables } from '../fonts'
 import '../globals.css'
 
@@ -66,12 +65,7 @@ export default async function SiteLayout({
           <Footer locale={locale} content={content} ui={ui} />
         </ThemeProvider>
         <Analytics cookies={ui.cookies} />
-        {preview ? (
-          <>
-            <VisualEditing />
-            <ExitPreview label={ui.preview.exit} />
-          </>
-        ) : null}
+        {preview ? <PreviewTools exitLabel={ui.preview.exit} /> : null}
       </body>
     </html>
   )

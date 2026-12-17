@@ -161,6 +161,26 @@ function fontData(dir) {
   return existsSync(file) ? readJson(file) : null
 }
 
+const LATIN_EXT_LANGUAGES = new Set([
+  'az',
+  'bs',
+  'cs',
+  'cy',
+  'eo',
+  'et',
+  'ga',
+  'hr',
+  'hu',
+  'lt',
+  'lv',
+  'mt',
+  'pl',
+  'ro',
+  'sk',
+  'sl',
+  'tr'
+])
+
 /** src/app/fonts.ts from look.fonts ({body, heading?, code?}), any Google font. */
 function writeFonts(dir, cfg) {
   const fonts = { body: 'Inter', ...(cfg.look.fonts ?? {}) }
@@ -182,6 +202,9 @@ export const fontVariables = ''
     )
     return
   }
+  const needsLatinExt = [cfg.languages.default, ...cfg.languages.others].some((l) =>
+    LATIN_EXT_LANGUAGES.has(l.split('-')[0])
+  )
   const ident = (name) => name.replace(/[^A-Za-z0-9]+/g, '_')
   const imports = [...new Set(roles.map(([role]) => ident(fonts[role])))]
   const lines = roles.map(([role, variable]) => {
@@ -190,7 +213,7 @@ export const fontVariables = ''
     if (data && !info)
       die(TOOL, `"${family}" is not a Google font Next.js knows (look.fonts.${role})`)
     const subsets = info
-      ? ['latin', 'latin-ext'].filter((s) => info.subsets.includes(s))
+      ? ['latin', ...(needsLatinExt ? ['latin-ext'] : [])].filter((s) => info.subsets.includes(s))
       : ['latin']
     const weights =
       info && !info.weights.includes('variable')
@@ -605,6 +628,7 @@ if (cmd === 'doctor') {
     rmSync(join(dir, 'src/content', `${arg}.ts`), { force: true })
   }
   saveConfig(dir, cfg)
+  if (fontData(dir)) writeFonts(dir, cfg)
   const todo = ensureLanguages(dir, cfg)
   console.log(`languages: ${[cfg.languages.default, ...cfg.languages.others].join(', ')}`)
   if (todo.length) console.log(`translate: ${todo.join(', ')}`)
